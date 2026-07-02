@@ -9,6 +9,12 @@ test('sign up, add a book, and rate it', async ({ page }) => {
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Sign Up' }).click();
 
+  // This assumes the Supabase project has "Confirm email" disabled, so
+  // signup returns a session immediately. If it's enabled, signup succeeds
+  // but no session is created, middleware bounces /library -> /login, and
+  // this assertion fails with the page still on /signup showing a generic
+  // "Could not create your account" error (visible via getByText if you
+  // need to confirm that's what happened).
   await expect(page).toHaveURL(/\/library/);
 
   await page.getByRole('link', { name: 'Search books' }).click();

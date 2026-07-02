@@ -60,6 +60,9 @@ export async function importBookAction(
   });
 
   if (insertError) {
+    if (insertError.code === '23505') {
+      return { error: 'This book is already in your library.' };
+    }
     return { error: 'Could not add this book to your library.' };
   }
 

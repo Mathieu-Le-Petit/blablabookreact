@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { BookDetailForm } from './book-detail-form';
+import type { Shelf } from '@/lib/types';
 
 export default async function BookDetailPage({
   params,
@@ -20,7 +21,7 @@ export default async function BookDetailPage({
 
   type BookDetailRow = {
     id: string;
-    shelf: 'want_to_read' | 'reading' | 'read';
+    shelf: Shelf;
     rating: number | null;
     review: string | null;
     progress_pages: number | null;
