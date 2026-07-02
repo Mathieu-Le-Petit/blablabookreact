@@ -14,7 +14,15 @@ export async function updateUserBookAction(
 
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'You must be signed in to update this book.' };
+  }
+
+  const { data, error } = await supabase
     .from('user_books')
     .update({
       shelf: input.shelf,
@@ -23,9 +31,11 @@ export async function updateUserBookAction(
       progress_pages: input.progressPages,
       progress_percent: input.progressPercent,
     })
-    .eq('id', input.userBookId);
+    .eq('id', input.userBookId)
+    .eq('user_id', user.id)
+    .select('id');
 
-  if (error) {
+  if (error || !data || data.length === 0) {
     return { error: 'Could not save your changes.' };
   }
 
