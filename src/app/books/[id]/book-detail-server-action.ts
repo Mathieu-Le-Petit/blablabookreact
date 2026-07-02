@@ -7,11 +7,6 @@ import { validateUpdateUserBookInput, type UpdateUserBookInput } from './validat
 export async function updateUserBookAction(
   input: UpdateUserBookInput
 ): Promise<{ error?: string }> {
-  const validationError = validateUpdateUserBookInput(input);
-  if (validationError) {
-    return { error: validationError };
-  }
-
   const supabase = await createClient();
 
   const {
@@ -20,6 +15,11 @@ export async function updateUserBookAction(
 
   if (!user) {
     return { error: 'You must be signed in to update this book.' };
+  }
+
+  const validationError = validateUpdateUserBookInput(input);
+  if (validationError) {
+    return { error: validationError };
   }
 
   const { data, error } = await supabase
