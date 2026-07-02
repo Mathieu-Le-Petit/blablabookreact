@@ -1448,6 +1448,8 @@ export { updateUserBookAction } from './book-detail-server-action';
 ```
 The test still imports from `./actions`, unchanged below.
 
+**Also note — embedded-relation typing:** this repo has no generated Supabase `Database` type, so `supabase-js` cannot infer that `book:books(...)` is a to-one relation and will mistype it as an array, breaking `tsc` wherever the code accesses `data.book.<field>` as a single object (Task 6 hit this exact issue in the library page and fixed it with a `.returns<T>()` override). Step 6 below already includes the `BookDetailRow` type and `.returns<BookDetailRow>()` call needed to avoid it — implement it as shown, not the plain `.single()` call without a type override.
+
 - [ ] **Step 1: Write the failing test for `validateUpdateUserBookInput`**
 
 Create `src/app/books/[id]/actions.test.ts`:
@@ -1775,6 +1777,21 @@ export default async function BookDetailPage({
     redirect('/login');
   }
 
+  type BookDetailRow = {
+    id: string;
+    shelf: 'want_to_read' | 'reading' | 'read';
+    rating: number | null;
+    review: string | null;
+    progress_pages: number | null;
+    progress_percent: number | null;
+    book: {
+      title: string;
+      authors: string[];
+      cover_url: string | null;
+      description: string | null;
+    };
+  };
+
   const { data, error } = await supabase
     .from('user_books')
     .select(
@@ -1783,7 +1800,8 @@ export default async function BookDetailPage({
     )
     .eq('id', id)
     .eq('user_id', user.id)
-    .single();
+    .single()
+    .returns<BookDetailRow>();
 
   if (error || !data) {
     notFound();
