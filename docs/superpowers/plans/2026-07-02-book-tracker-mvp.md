@@ -1426,6 +1426,8 @@ git commit -m "Add book search and import via Google Books API"
 ### Task 8: Book detail page (shelf, rating, review, progress)
 
 **Files:**
+- Create: `src/app/books/[id]/validation.ts`
+- Create: `src/app/books/[id]/book-detail-server-action.ts`
 - Create: `src/app/books/[id]/actions.ts`
 - Create: `src/app/books/[id]/actions.test.ts`
 - Create: `src/app/books/[id]/page.tsx`
@@ -1434,9 +1436,17 @@ git commit -m "Add book search and import via Google Books API"
 **Interfaces:**
 - Consumes: `createClient()` (Task 3), `Shelf` (Task 2), `SHELVES`, `SHELF_LABELS` (Task 6)
 - Produces:
-  - `UpdateUserBookInput { userBookId, shelf, rating, review, progressPages, progressPercent }` (`src/app/books/[id]/actions.ts`)
-  - `validateUpdateUserBookInput(input): string | null` (`src/app/books/[id]/actions.ts`)
-  - `updateUserBookAction(input): Promise<{ error?: string }>` (`src/app/books/[id]/actions.ts`)
+  - `UpdateUserBookInput { userBookId, shelf, rating, review, progressPages, progressPercent }` (`src/app/books/[id]/validation.ts`, re-exported from `actions.ts`)
+  - `validateUpdateUserBookInput(input): string | null` (`src/app/books/[id]/validation.ts`, re-exported from `actions.ts`)
+  - `updateUserBookAction(input): Promise<{ error?: string }>` (`src/app/books/[id]/book-detail-server-action.ts`, re-exported from `actions.ts`)
+
+**Important — file split required:** Next.js requires every export of a file carrying a file-level `'use server'` directive to be an async function (this also applies to re-exports, not just direct declarations). Task 5 hit this exact wall when `signup/actions.ts` tried to export both a sync validator and an async Server Action from one file, and confirmed empirically that the only fix is a physical split. Do not put `validateUpdateUserBookInput` (sync) in the same file as `updateUserBookAction` (async, `'use server'`). Instead: `validation.ts` holds the `UpdateUserBookInput` interface and `validateUpdateUserBookInput` (no directive), `book-detail-server-action.ts` holds `'use server'` and only the async `updateUserBookAction`, and `actions.ts` is a plain barrel with no directive of its own:
+```ts
+export { validateUpdateUserBookInput } from './validation';
+export type { UpdateUserBookInput } from './validation';
+export { updateUserBookAction } from './book-detail-server-action';
+```
+The test still imports from `./actions`, unchanged below.
 
 - [ ] **Step 1: Write the failing test for `validateUpdateUserBookInput`**
 
@@ -1500,13 +1510,9 @@ describe('validateUpdateUserBookInput', () => {
 Run: `npx vitest run "src/app/books/[id]/actions.test.ts"`
 Expected: FAIL — `actions.ts` does not exist.
 
-- [ ] **Step 3: Implement `src/app/books/[id]/actions.ts`**
+- [ ] **Step 3: Implement `src/app/books/[id]/validation.ts`**
 
 ```ts
-'use server';
-
-import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
 import type { Shelf } from '@/lib/types';
 
 export interface UpdateUserBookInput {
@@ -1535,6 +1541,16 @@ export function validateUpdateUserBookInput(
   }
   return null;
 }
+```
+
+- [ ] **Step 3b: Implement `src/app/books/[id]/book-detail-server-action.ts`**
+
+```ts
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { createClient } from '@/lib/supabase/server';
+import { validateUpdateUserBookInput, type UpdateUserBookInput } from './validation';
 
 export async function updateUserBookAction(
   input: UpdateUserBookInput
@@ -1565,6 +1581,14 @@ export async function updateUserBookAction(
   revalidatePath('/library');
   return {};
 }
+```
+
+- [ ] **Step 3c: Implement `src/app/books/[id]/actions.ts`**
+
+```ts
+export { validateUpdateUserBookInput } from './validation';
+export type { UpdateUserBookInput } from './validation';
+export { updateUserBookAction } from './book-detail-server-action';
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
