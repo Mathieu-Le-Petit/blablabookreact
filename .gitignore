@@ -7,3 +7,10 @@ playwright-report
 test-results
 .claude
 .superpowers
+*.tsbuildinfo
+
+.open-next
+.wrangler
+.dev.vars*
+!.dev.vars.example
+cloudflare-env.d.ts

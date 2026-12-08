@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { BookDetailForm } from './book-detail-form';
+import { BookCover } from '@/components/book-cover';
 import type { Shelf } from '@/lib/types';
 
 export default async function BookDetailPage({
@@ -31,6 +33,7 @@ export default async function BookDetailPage({
       authors: string[];
       cover_url: string | null;
       description: string | null;
+      page_count: number | null;
     };
   };
 
@@ -38,7 +41,7 @@ export default async function BookDetailPage({
     .from('user_books')
     .select(
       `id, shelf, rating, review, progress_pages, progress_percent,
-       book:books ( title, authors, cover_url, description )`
+       book:books ( title, authors, cover_url, description, page_count )`
     )
     .eq('id', id)
     .eq('user_id', user.id)
@@ -50,17 +53,46 @@ export default async function BookDetailPage({
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="mb-1 text-2xl font-semibold">{data.book.title}</h1>
-      <p className="mb-6 text-gray-600">{data.book.authors.join(', ')}</p>
-      <BookDetailForm
-        userBookId={data.id}
-        initialShelf={data.shelf}
-        initialRating={data.rating}
-        initialReview={data.review}
-        initialProgressPages={data.progress_pages}
-        initialProgressPercent={data.progress_percent}
-      />
+    <main className="mx-auto max-w-5xl px-5 py-10">
+      <Link href="/library" className="text-sm text-library underline underline-offset-2">
+        Back to my library
+      </Link>
+
+      <div className="mt-6 grid gap-10 md:grid-cols-[200px_1fr]">
+        <BookCover
+          title={data.book.title}
+          authors={data.book.authors}
+          coverUrl={data.book.cover_url}
+          width={200}
+          priority
+          className="max-md:mx-auto"
+        />
+
+        <div className="min-w-0">
+          <h1 className="font-serif text-4xl font-semibold leading-tight tracking-tight">
+            {data.book.title}
+          </h1>
+          {data.book.authors.length > 0 && (
+            <p className="mt-2 text-lg text-muted">{data.book.authors.join(', ')}</p>
+          )}
+          {data.book.page_count && (
+            <p className="mt-1 text-sm text-muted">{data.book.page_count} pages</p>
+          )}
+          {data.book.description && (
+            <p className="mt-5 max-w-prose text-muted line-clamp-6">{data.book.description}</p>
+          )}
+
+          <BookDetailForm
+            userBookId={data.id}
+            pageCount={data.book.page_count}
+            initialShelf={data.shelf}
+            initialRating={data.rating}
+            initialReview={data.review}
+            initialProgressPages={data.progress_pages}
+            initialProgressPercent={data.progress_percent}
+          />
+        </div>
+      </div>
     </main>
   );
 }

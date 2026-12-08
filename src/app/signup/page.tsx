@@ -3,50 +3,45 @@
 import { useActionState } from 'react';
 import Link from 'next/link';
 import { signupAction } from './actions';
+import { AuthPanel, primaryButtonClassName } from '@/components/auth-panel';
+import { FormField } from '@/components/form-field';
 
 export default function SignupPage() {
   const [state, formAction, isPending] = useActionState(signupAction, undefined);
 
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="text-2xl font-semibold mb-6">Sign Up</h1>
+    <AuthPanel
+      title="Sign up"
+      intro="Keep track of the books you want to read, are reading and have finished."
+    >
       <form action={formAction} className="space-y-4">
-        <input
-          name="username"
-          type="text"
-          placeholder="Username"
-          required
-          className="w-full rounded border border-gray-300 px-3 py-2"
-        />
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          required
-          className="w-full rounded border border-gray-300 px-3 py-2"
-        />
-        <input
+        <FormField label="Username" name="username" type="text" placeholder="Username" autoComplete="username" required />
+        <FormField label="Email" name="email" type="email" placeholder="Email" autoComplete="email" required />
+        <FormField
+          label="Password"
           name="password"
           type="password"
           placeholder="Password"
+          autoComplete="new-password"
+          minLength={8}
+          hint="At least 8 characters."
           required
-          className="w-full rounded border border-gray-300 px-3 py-2"
         />
-        {state?.error && <p className="text-red-600">{state.error}</p>}
-        <button
-          type="submit"
-          disabled={isPending}
-          className="w-full rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
-        >
-          Sign Up
+        {state?.error && (
+          <p role="alert" className="text-danger">
+            {state.error}
+          </p>
+        )}
+        <button type="submit" disabled={isPending} className={primaryButtonClassName}>
+          {isPending ? 'Creating your account…' : 'Sign up'}
         </button>
       </form>
-      <p className="mt-4 text-sm text-gray-600">
+      <p className="mt-6 text-sm text-muted">
         Already have an account?{' '}
-        <Link href="/login" className="text-blue-600">
+        <Link href="/login" className="font-medium text-library underline underline-offset-2">
           Log in
         </Link>
       </p>
-    </main>
+    </AuthPanel>
   );
 }

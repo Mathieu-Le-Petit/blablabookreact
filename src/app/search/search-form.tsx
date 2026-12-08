@@ -1,21 +1,29 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { searchBooksAction, importBookAction } from './actions';
 import type { BookMetadata } from '@/lib/types';
+import { BookCover } from '@/components/book-cover';
+import { inputClassName } from '@/components/form-field';
 
 export function SearchForm() {
   const [query, setQuery] = useState('');
+  const [searchedFor, setSearchedFor] = useState<string | null>(null);
   const [results, setResults] = useState<BookMetadata[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [addErrors, setAddErrors] = useState<Record<string, string>>({});
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
-  const [isPending, startTransition] = useTransition();
+  const [addingId, setAddingId] = useState<string | null>(null);
+  const [isSearching, startSearch] = useTransition();
+  const [, startAdd] = useTransition();
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    startTransition(async () => {
+    startSearch(async () => {
       const { results: found, error: searchError } = await searchBooksAction(query);
+      setSearchedFor(query.trim() || null);
       if (searchError) {
         setError(searchError);
         setResults([]);
@@ -26,10 +34,12 @@ export function SearchForm() {
   }
 
   function handleAdd(book: BookMetadata) {
-    startTransition(async () => {
+    setAddingId(book.googleBooksId);
+    startAdd(async () => {
       const { error: addError } = await importBookAction(book);
+      setAddingId(null);
       if (addError) {
-        setError(addError);
+        setAddErrors((prev) => ({ ...prev, [book.googleBooksId]: addError }));
         return;
       }
       setAddedIds((prev) => new Set(prev).add(book.googleBooksId));
@@ -38,44 +48,91 @@ export function SearchForm() {
 
   return (
     <div>
-      <form onSubmit={handleSearch} className="mb-6 flex gap-2">
+      <form onSubmit={handleSearch} role="search" className="mb-8 flex gap-2">
+        <label htmlFor="search-query" className="sr-only">
+          Search by title or author
+        </label>
         <input
-          type="text"
+          id="search-query"
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by title or author"
-          className="flex-1 rounded border border-gray-300 px-3 py-2"
+          className={`${inputClassName} flex-1 text-lg`}
         />
         <button
           type="submit"
-          disabled={isPending}
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+          disabled={isSearching}
+          className="rounded bg-library px-5 py-2 font-medium text-white hover:bg-library-dark disabled:opacity-60"
         >
           Search
         </button>
       </form>
 
-      {error && <p className="mb-4 text-red-600">{error}</p>}
+      <div aria-live="polite">
+        {isSearching && <p className="text-muted">Searching…</p>}
+        {!isSearching && error && (
+          <p role="alert" className="text-danger">
+            {error}
+          </p>
+        )}
+        {!isSearching && !error && searchedFor && results.length === 0 && (
+          <p className="text-muted">
+            No books found for “{searchedFor}”. Try another title or the author’s name.
+          </p>
+        )}
+        {!isSearching && results.length > 0 && (
+          <p className="mb-4 text-sm text-muted">
+            {results.length} results for “{searchedFor}”
+          </p>
+        )}
+      </div>
 
-      <ul className="space-y-4">
-        {results.map((book) => (
-          <li key={book.googleBooksId} className="flex gap-4 border-b pb-4">
-            {book.coverUrl && (
-              <img src={book.coverUrl} alt={book.title} className="h-24 w-16 object-cover" />
-            )}
-            <div className="flex-1">
-              <p className="font-medium">{book.title}</p>
-              <p className="text-sm text-gray-600">{book.authors.join(', ')}</p>
-            </div>
-            <button
-              onClick={() => handleAdd(book)}
-              disabled={isPending || addedIds.has(book.googleBooksId)}
-              className="self-start rounded bg-green-600 px-3 py-1 text-sm text-white disabled:opacity-50"
-            >
-              {addedIds.has(book.googleBooksId) ? 'Added' : 'Add to Want to Read'}
-            </button>
-          </li>
-        ))}
+      <ul className="divide-y divide-line">
+        {results.map((book) => {
+          const isAdded = addedIds.has(book.googleBooksId);
+          const addError = addErrors[book.googleBooksId];
+          return (
+            <li key={book.googleBooksId} className="flex gap-5 py-5">
+              <BookCover
+                title={book.title}
+                authors={book.authors}
+                coverUrl={book.coverUrl}
+                width={72}
+                className="shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="font-serif text-lg font-semibold leading-snug">{book.title}</p>
+                {book.authors.length > 0 && <p className="text-muted">{book.authors.join(', ')}</p>}
+                {book.pageCount && <p className="mt-1 text-sm text-muted">{book.pageCount} pages</p>}
+                <div className="mt-3">
+                  {isAdded ? (
+                    <p className="flex flex-wrap items-center gap-x-3 text-sm">
+                      <span className="font-medium text-library">Added</span>
+                      <Link href="/library" className="text-library underline underline-offset-2">
+                        See it in your library
+                      </Link>
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleAdd(book)}
+                      disabled={addingId === book.googleBooksId}
+                      className="rounded border border-library px-3 py-1.5 text-sm font-medium text-library hover:bg-library-soft disabled:opacity-60"
+                    >
+                      {addingId === book.googleBooksId ? 'Adding…' : 'Add to Want to Read'}
+                    </button>
+                  )}
+                  {addError && (
+                    <p role="alert" className="mt-2 text-sm text-danger">
+                      {addError}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

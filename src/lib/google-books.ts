@@ -1,4 +1,5 @@
 import type { BookMetadata } from '@/lib/types';
+import { toSecureCoverUrl } from '@/lib/covers';
 
 interface GoogleBooksVolume {
   id: string;
@@ -21,7 +22,7 @@ export function mapVolumeToBook(volume: GoogleBooksVolume): BookMetadata {
     googleBooksId: volume.id,
     title: info.title ?? 'Untitled',
     authors: info.authors ?? [],
-    coverUrl: info.imageLinks?.thumbnail ?? null,
+    coverUrl: toSecureCoverUrl(info.imageLinks?.thumbnail ?? null),
     description: info.description ?? null,
     pageCount: info.pageCount ?? null,
   };

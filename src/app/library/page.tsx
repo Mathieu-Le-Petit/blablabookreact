@@ -1,8 +1,12 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { groupByShelf, SHELVES, SHELF_LABELS } from '@/lib/shelves';
-import type { UserBookWithBook } from '@/lib/types';
+import { groupByShelf } from '@/lib/shelves';
+import { Shelf } from '@/components/shelf';
+import type { Shelf as ShelfId, UserBookWithBook } from '@/lib/types';
+
+// What you're reading now matters most, so it comes first.
+const LIBRARY_ORDER: ShelfId[] = ['reading', 'want_to_read', 'read'];
 
 export default async function LibraryPage() {
   const supabase = await createClient();
@@ -46,6 +50,7 @@ export default async function LibraryPage() {
        book:books ( id, google_books_id, title, authors, cover_url, description, page_count )`
     )
     .eq('user_id', user.id)
+    .order('updated_at', { ascending: false })
     .returns<UserBookRow[]>();
 
   if (error) {
@@ -79,37 +84,20 @@ export default async function LibraryPage() {
   const grouped = groupByShelf(userBooks);
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">My Library</h1>
-        <Link href="/search" className="text-blue-600">
-          Search books
-        </Link>
+    <main className="mx-auto max-w-5xl px-5 py-10">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-serif text-4xl font-semibold tracking-tight">My library</h1>
+        {userBooks.length === 0 && (
+          <Link
+            href="/search"
+            className="rounded bg-library px-4 py-2 font-medium text-white hover:bg-library-dark"
+          >
+            Find your first book
+          </Link>
+        )}
       </div>
-      {SHELVES.map((shelf) => (
-        <section key={shelf} className="mb-8">
-          <h2 className="text-lg font-medium mb-3">{SHELF_LABELS[shelf]}</h2>
-          {grouped[shelf].length === 0 ? (
-            <p className="text-sm text-gray-500">No books yet.</p>
-          ) : (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {grouped[shelf].map((userBook) => (
-                <li key={userBook.id}>
-                  <Link href={`/books/${userBook.id}`} className="block">
-                    {userBook.book.coverUrl && (
-                      <img
-                        src={userBook.book.coverUrl}
-                        alt={userBook.book.title}
-                        className="mb-2 h-40 w-full object-cover"
-                      />
-                    )}
-                    <p className="text-sm font-medium">{userBook.book.title}</p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+      {LIBRARY_ORDER.map((shelf, index) => (
+        <Shelf key={shelf} shelf={shelf} userBooks={grouped[shelf]} isFirst={index === 0} />
       ))}
     </main>
   );

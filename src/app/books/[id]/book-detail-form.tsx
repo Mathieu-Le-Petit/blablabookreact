@@ -4,9 +4,13 @@ import { useState, useTransition } from 'react';
 import { updateUserBookAction } from './actions';
 import type { Shelf } from '@/lib/types';
 import { SHELVES, SHELF_LABELS } from '@/lib/shelves';
+import { getProgressPercent } from '@/lib/progress';
+import { inputClassName } from '@/components/form-field';
+import { ProgressBar } from '@/components/progress-bar';
 
 interface Props {
   userBookId: string;
+  pageCount: number | null;
   initialShelf: Shelf;
   initialRating: number | null;
   initialReview: string | null;
@@ -14,8 +18,15 @@ interface Props {
   initialProgressPercent: number | null;
 }
 
+const RATINGS = [1, 2, 3, 4, 5];
+
+function parseNumber(value: string): number | null {
+  return value ? Number(value) : null;
+}
+
 export function BookDetailForm({
   userBookId,
+  pageCount,
   initialShelf,
   initialRating,
   initialReview,
@@ -26,12 +37,16 @@ export function BookDetailForm({
   const [rating, setRating] = useState<number | null>(initialRating);
   const [review, setReview] = useState(initialReview ?? '');
   const [progressPages, setProgressPages] = useState<number | null>(initialProgressPages);
-  const [progressPercent, setProgressPercent] = useState<number | null>(
-    initialProgressPercent
-  );
+  const [progressPercent, setProgressPercent] = useState<number | null>(initialProgressPercent);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  const shownPercent = getProgressPercent({ progressPercent, progressPages, pageCount });
+
+  function markDirty() {
+    setSaved(false);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,97 +70,140 @@ export function BookDetailForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label htmlFor="shelf" className="mb-1 block text-sm font-medium">
-          Shelf
-        </label>
-        <select
-          id="shelf"
-          value={shelf}
-          onChange={(e) => setShelf(e.target.value as Shelf)}
-          className="rounded border border-gray-300 px-3 py-2"
-        >
+    <form onSubmit={handleSubmit} className="mt-10 space-y-8 border-t border-line pt-8">
+      <fieldset>
+        <legend className="mb-2 font-medium">Shelf</legend>
+        <div className="inline-flex flex-wrap rounded border border-line bg-white p-1">
           {SHELVES.map((s) => (
-            <option key={s} value={s}>
+            <button
+              key={s}
+              type="button"
+              aria-pressed={shelf === s}
+              onClick={() => {
+                setShelf(s);
+                markDirty();
+              }}
+              className={`rounded px-4 py-1.5 ${
+                shelf === s ? 'bg-library text-white' : 'text-ink hover:bg-library-soft'
+              }`}
+            >
               {SHELF_LABELS[s]}
-            </option>
+            </button>
           ))}
-        </select>
-      </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 font-medium">Rating</legend>
+        <div className="flex items-center gap-1">
+          {RATINGS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={rating === value}
+              aria-label={`Rate ${value} out of 5`}
+              onClick={() => {
+                setRating(value);
+                markDirty();
+              }}
+              className={`rounded px-0.5 text-3xl leading-none ${
+                rating !== null && value <= rating ? 'text-ochre' : 'text-line hover:text-ochre/60'
+              }`}
+            >
+              <span aria-hidden="true">★</span>
+            </button>
+          ))}
+          {rating !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                setRating(null);
+                markDirty();
+              }}
+              className="ml-3 text-sm text-muted underline underline-offset-2 hover:text-ink"
+            >
+              Clear rating
+            </button>
+          )}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 font-medium">Reading progress</legend>
+        <div className="flex flex-wrap items-end gap-4">
+          <div>
+            <label htmlFor="progressPages" className="mb-1 block text-sm text-muted">
+              {pageCount ? `Pages read (of ${pageCount})` : 'Pages read'}
+            </label>
+            <input
+              id="progressPages"
+              type="number"
+              min={0}
+              max={pageCount ?? undefined}
+              value={progressPages ?? ''}
+              onChange={(e) => {
+                setProgressPages(parseNumber(e.target.value));
+                markDirty();
+              }}
+              className={`${inputClassName} w-36`}
+            />
+          </div>
+          <div>
+            <label htmlFor="progressPercent" className="mb-1 block text-sm text-muted">
+              Or percent
+            </label>
+            <input
+              id="progressPercent"
+              type="number"
+              min={0}
+              max={100}
+              value={progressPercent ?? ''}
+              onChange={(e) => {
+                setProgressPercent(parseNumber(e.target.value));
+                markDirty();
+              }}
+              className={`${inputClassName} w-28`}
+            />
+          </div>
+        </div>
+        {shownPercent !== null && (
+          <div className="mt-3 flex max-w-sm items-center gap-3">
+            <ProgressBar percent={shownPercent} label="Reading progress" />
+            <span className="text-sm text-muted">{shownPercent}%</span>
+          </div>
+        )}
+      </fieldset>
 
       <div>
-        <label htmlFor="rating" className="mb-1 block text-sm font-medium">
-          Rating (1-5)
-        </label>
-        <input
-          id="rating"
-          type="number"
-          min={1}
-          max={5}
-          value={rating ?? ''}
-          onChange={(e) => setRating(e.target.value ? Number(e.target.value) : null)}
-          className="rounded border border-gray-300 px-3 py-2"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="review" className="mb-1 block text-sm font-medium">
+        <label htmlFor="review" className="mb-2 block font-medium">
           Review
         </label>
         <textarea
           id="review"
           value={review}
-          onChange={(e) => setReview(e.target.value)}
-          rows={4}
-          className="w-full rounded border border-gray-300 px-3 py-2"
+          onChange={(e) => {
+            setReview(e.target.value);
+            markDirty();
+          }}
+          rows={5}
+          placeholder="What did you think?"
+          className={`${inputClassName} max-w-prose`}
         />
       </div>
 
-      <div className="flex gap-4">
-        <div>
-          <label htmlFor="progressPages" className="mb-1 block text-sm font-medium">
-            Progress (pages)
-          </label>
-          <input
-            id="progressPages"
-            type="number"
-            min={0}
-            value={progressPages ?? ''}
-            onChange={(e) =>
-              setProgressPages(e.target.value ? Number(e.target.value) : null)
-            }
-            className="rounded border border-gray-300 px-3 py-2"
-          />
-        </div>
-        <div>
-          <label htmlFor="progressPercent" className="mb-1 block text-sm font-medium">
-            Progress (%)
-          </label>
-          <input
-            id="progressPercent"
-            type="number"
-            min={0}
-            max={100}
-            value={progressPercent ?? ''}
-            onChange={(e) =>
-              setProgressPercent(e.target.value ? Number(e.target.value) : null)
-            }
-            className="rounded border border-gray-300 px-3 py-2"
-          />
-        </div>
+      <div className="flex items-center gap-4">
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded bg-library px-5 py-2.5 font-medium text-white hover:bg-library-dark disabled:opacity-60"
+        >
+          {isPending ? 'Saving…' : 'Save changes'}
+        </button>
+        <p aria-live="polite" className="text-sm">
+          {error && <span className="text-danger">{error}</span>}
+          {saved && !error && <span className="text-library">Changes saved.</span>}
+        </p>
       </div>
-
-      {error && <p className="text-red-600">{error}</p>}
-      {saved && !error && <p className="text-green-600">Saved.</p>}
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
-      >
-        Save
-      </button>
     </form>
   );
 }
