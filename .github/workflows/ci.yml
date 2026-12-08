@@ -15,11 +15,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+      # Same npm as the one that wrote package-lock.json: npm 10 (bundled
+      # with Node 22) rejects the lockfile over a peer range in wrangler.
+      - run: npm install -g npm@11
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
@@ -30,11 +33,14 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+      # Same npm as the one that wrote package-lock.json: npm 10 (bundled
+      # with Node 22) rejects the lockfile over a peer range in wrangler.
+      - run: npm install -g npm@11
       - run: npm ci
       # The OpenNext build reads .env.local: NEXT_PUBLIC_* values are inlined
       # into the code, and worker.ts reads the Supabase settings for the cron.
