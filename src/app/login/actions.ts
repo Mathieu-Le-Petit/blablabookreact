@@ -11,14 +11,14 @@ export async function loginAction(
   const password = String(formData.get('password') ?? '');
 
   if (!email || !password) {
-    return { error: 'Email and password are required.' };
+    return { error: 'L’e-mail et le mot de passe sont obligatoires.' };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { error: 'Invalid email or password.' };
+    return { error: 'E-mail ou mot de passe incorrect.' };
   }
 
   redirect('/library');

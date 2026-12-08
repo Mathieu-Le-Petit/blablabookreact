@@ -29,7 +29,7 @@ describe('mapVolumeToBook', () => {
 
     expect(mapVolumeToBook(volume)).toEqual({
       googleBooksId: 'xyz789',
-      title: 'Untitled',
+      title: 'Sans titre',
       authors: [],
       coverUrl: null,
       description: null,

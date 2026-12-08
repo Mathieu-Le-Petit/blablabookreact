@@ -4,15 +4,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  { href: '/library', label: 'My library' },
-  { href: '/search', label: 'Search books' },
+  { href: '/library', label: 'Ma bibliothèque' },
+  { href: '/search', label: 'Rechercher des livres' },
 ];
 
 export function MainNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main">
+    <nav aria-label="Navigation principale">
       <ul className="flex gap-6">
         {LINKS.map(({ href, label }) => {
           const isCurrent = pathname === href || pathname.startsWith(`${href}/`);

@@ -55,7 +55,7 @@ export default async function BookDetailPage({
   return (
     <main className="mx-auto max-w-5xl px-5 py-10">
       <Link href="/library" className="text-sm text-library underline underline-offset-2">
-        Back to my library
+        Retour à ma bibliothèque
       </Link>
 
       <div className="mt-6 grid gap-10 md:grid-cols-[200px_1fr]">

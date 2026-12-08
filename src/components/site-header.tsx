@@ -26,7 +26,7 @@ export async function SiteHeader() {
                 type="submit"
                 className="rounded px-2 py-1 text-white/80 hover:text-white hover:underline"
               >
-                Log out
+                Se déconnecter
               </button>
             </form>
           </>

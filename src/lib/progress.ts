@@ -17,3 +17,8 @@ export function getProgressPercent({
   }
   return Math.min(100, Math.round((progressPages / pageCount) * 100));
 }
+
+// French typography: a narrow no-break space before the percent sign.
+export function formatPercent(percent: number): string {
+  return `${percent}\u202F%`;
+}
