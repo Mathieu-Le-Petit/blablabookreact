@@ -111,6 +111,16 @@ Configuration lives in `wrangler.jsonc`. The entry point is `worker.ts`: it serv
 
 Since the build bundles `.env.local`, changing an environment variable means deploying again.
 
+### Continuous deployment
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit tests on every pull request. On every push to `main`, it runs the same checks, then builds and deploys to Cloudflare. It needs these repository secrets:
+
+| Secret | Where to find it |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token → "Edit Cloudflare Workers" template |
+| `CLOUDFLARE_ACCOUNT_ID` | `npx wrangler whoami` |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `GOOGLE_BOOKS_API_KEY` | Same values as `.env.local` |
+
 ## Tests
 
 ```bash
@@ -123,6 +133,5 @@ npm run lint
 
 - Component tests with Testing Library
 - A demo account with sample data
-- Automatic deployment on every push to `main`
 - Remove a book from the library
 - Reading statistics (books read per year, pages per month)
