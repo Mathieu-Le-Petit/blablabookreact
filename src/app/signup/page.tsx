@@ -11,20 +11,20 @@ export default function SignupPage() {
 
   return (
     <AuthPanel
-      title="Sign up"
-      intro="Keep track of the books you want to read, are reading and have finished."
+      title="Inscription"
+      intro="Suivez les livres que vous voulez lire, que vous lisez et que vous avez terminés."
     >
       <form action={formAction} className="space-y-4">
-        <FormField label="Username" name="username" type="text" placeholder="Username" autoComplete="username" required />
-        <FormField label="Email" name="email" type="email" placeholder="Email" autoComplete="email" required />
+        <FormField label="Nom d’utilisateur" name="username" type="text" placeholder="Nom d’utilisateur" autoComplete="username" required />
+        <FormField label="E-mail" name="email" type="email" placeholder="E-mail" autoComplete="email" required />
         <FormField
-          label="Password"
+          label="Mot de passe"
           name="password"
           type="password"
-          placeholder="Password"
+          placeholder="Mot de passe"
           autoComplete="new-password"
           minLength={8}
-          hint="At least 8 characters."
+          hint="Au moins 8 caractères."
           required
         />
         {state?.error && (
@@ -33,13 +33,13 @@ export default function SignupPage() {
           </p>
         )}
         <button type="submit" disabled={isPending} className={primaryButtonClassName}>
-          {isPending ? 'Creating your account…' : 'Sign up'}
+          {isPending ? 'Création du compte…' : 'Créer mon compte'}
         </button>
       </form>
       <p className="mt-6 text-sm text-muted">
-        Already have an account?{' '}
+        Déjà un compte ?{' '}
         <Link href="/login" className="font-medium text-library underline underline-offset-2">
-          Log in
+          Se connecter
         </Link>
       </p>
     </AuthPanel>

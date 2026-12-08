@@ -25,7 +25,7 @@ export async function signupAction(
   });
 
   if (error) {
-    return { error: 'Could not create your account. Please try again.' };
+    return { error: 'Impossible de créer votre compte. Réessayez.' };
   }
 
   redirect('/library');
