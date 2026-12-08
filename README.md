@@ -4,6 +4,8 @@ A reading tracker: search for books, put them on your shelves (Want to Read, Rea
 
 This is a rebuild in React / Next.js of a project I first made during my web developer training at O'Clock. It was built with Claude Code, following a written spec and plan (see [How it was built](#how-it-was-built)).
 
+**Live:** https://blablabook.appartement.workers.dev (create an account to try it).
+
 ![The library page, with the Reading, Want to Read and Read shelves](docs/screenshots/library.png)
 
 ![A book page, with shelf, rating, reading progress and review](docs/screenshots/book-detail.png)
@@ -27,6 +29,7 @@ _Screenshots taken with sample data._
 | Data and auth | Supabase (Postgres + Auth) via `@supabase/ssr` |
 | External API | Google Books API |
 | Tests | Vitest (unit), Playwright (end-to-end) |
+| Hosting | Cloudflare Workers (free plan) via `@opennextjs/cloudflare` |
 
 ## Architecture
 
@@ -35,6 +38,7 @@ _Screenshots taken with sample data._
 - **Sessions** are refreshed in `middleware.ts`, which also redirects signed-out visitors away from `/library`, `/search` and `/books/*`.
 - **Google Books** is only called from the server, so the API key never reaches the browser.
 - **Security** relies on Row Level Security policies in Postgres (`supabase/migrations`): a user can only read and change their own `user_books` rows, whatever the application code does.
+- **Keep-alive**: Supabase pauses free projects after 7 days without database activity, so a daily Cloudflare cron (`worker.ts`) calls a trivial `keep_alive()` SQL function.
 
 Data model:
 
@@ -57,7 +61,7 @@ My role was to frame each task, review what the agent produced, and decide what 
 
 ## Running it locally
 
-Requirements: Node.js 18.18 or later and a free [Supabase](https://supabase.com) project.
+Requirements: Node.js 22.12 or later and a free [Supabase](https://supabase.com) project.
 
 1. Install the dependencies:
 
@@ -65,7 +69,7 @@ Requirements: Node.js 18.18 or later and a free [Supabase](https://supabase.com)
    npm install
    ```
 
-2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
+2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0004`). They create the tables, the Row Level Security policies, the API privileges and the keep-alive function. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
 
 3. Create `.env.local` at the root of the project:
 
@@ -82,6 +86,31 @@ Requirements: Node.js 18.18 or later and a free [Supabase](https://supabase.com)
    npm run dev
    ```
 
+## Deployment
+
+The app runs on Cloudflare Workers through the [OpenNext adapter](https://opennext.js.org/cloudflare). The free plan is enough: the worker is about 1.3 MiB compressed, under the 3 MiB limit.
+
+1. Set up Supabase and `.env.local` as in [Running it locally](#running-it-locally). The build reads `.env.local`: the `NEXT_PUBLIC_*` values are inlined into the code, and the Google Books key is bundled into the server code only, never sent to the browser.
+
+2. Log in to Cloudflare once:
+
+   ```bash
+   npx wrangler login
+   ```
+
+3. Try the production build locally in the Workers runtime, then deploy:
+
+   ```bash
+   npm run preview   # http://localhost:8787
+   npm run deploy
+   ```
+
+4. In Supabase, under Authentication → URL Configuration, set the Site URL to the `*.workers.dev` address that the deploy prints.
+
+Configuration lives in `wrangler.jsonc`. The entry point is `worker.ts`: it serves the OpenNext worker and adds the daily keep-alive cron (06:00 UTC). To check that the cron works locally, run `npx wrangler dev --test-scheduled` after a build and open `http://localhost:8787/__scheduled`. In production, its runs show in the Cloudflare dashboard under Workers → blablabook → Logs.
+
+Since the build bundles `.env.local`, changing an environment variable means deploying again.
+
 ## Tests
 
 ```bash
@@ -93,6 +122,7 @@ npm run lint
 ## What's next
 
 - Component tests with Testing Library
-- Public deployment with a demo account
+- A demo account with sample data
+- Automatic deployment on every push to `main`
 - Remove a book from the library
 - Reading statistics (books read per year, pages per month)
