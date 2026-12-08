@@ -18,7 +18,7 @@ describe('mapVolumeToBook', () => {
       googleBooksId: 'abc123',
       title: 'Dune',
       authors: ['Frank Herbert'],
-      coverUrl: 'http://example.com/dune.jpg',
+      coverUrl: 'https://example.com/dune.jpg',
       description: 'A desert planet.',
       pageCount: 412,
     });
