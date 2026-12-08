@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getProgressPercent } from './progress';
+import { formatPercent, getProgressPercent } from './progress';
 
 describe('getProgressPercent', () => {
   it('prefers the explicit percent when it is set', () => {
@@ -17,5 +17,11 @@ describe('getProgressPercent', () => {
   it('returns null when there is nothing to compute from', () => {
     expect(getProgressPercent({ progressPercent: null, progressPages: 50, pageCount: null })).toBeNull();
     expect(getProgressPercent({ progressPercent: null, progressPages: null, pageCount: 300 })).toBeNull();
+  });
+});
+
+describe('formatPercent', () => {
+  it('formats a percent with a narrow no-break space', () => {
+    expect(formatPercent(27)).toBe('27\u202F%');
   });
 });

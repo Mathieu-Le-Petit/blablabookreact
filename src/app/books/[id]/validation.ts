@@ -13,16 +13,16 @@ export function validateUpdateUserBookInput(
   input: UpdateUserBookInput
 ): string | null {
   if (input.rating !== null && (input.rating < 1 || input.rating > 5)) {
-    return 'Rating must be between 1 and 5.';
+    return 'La note doit être comprise entre 1 et 5.';
   }
   if (
     input.progressPercent !== null &&
     (input.progressPercent < 0 || input.progressPercent > 100)
   ) {
-    return 'Progress percent must be between 0 and 100.';
+    return 'Le pourcentage doit être compris entre 0 et 100.';
   }
   if (input.progressPages !== null && input.progressPages < 0) {
-    return 'Progress pages cannot be negative.';
+    return 'Le nombre de pages lues ne peut pas être négatif.';
   }
   return null;
 }

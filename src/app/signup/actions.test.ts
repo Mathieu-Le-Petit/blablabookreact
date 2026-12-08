@@ -4,19 +4,19 @@ import { validateSignupInput } from './actions';
 describe('validateSignupInput', () => {
   it('requires email, password, and username', () => {
     expect(validateSignupInput('', 'password123', 'alice')).toBe(
-      'Email, password, and username are required.'
+      'L’e-mail, le mot de passe et le nom d’utilisateur sont obligatoires.'
     );
     expect(validateSignupInput('a@example.com', '', 'alice')).toBe(
-      'Email, password, and username are required.'
+      'L’e-mail, le mot de passe et le nom d’utilisateur sont obligatoires.'
     );
     expect(validateSignupInput('a@example.com', 'password123', '')).toBe(
-      'Email, password, and username are required.'
+      'L’e-mail, le mot de passe et le nom d’utilisateur sont obligatoires.'
     );
   });
 
   it('requires a password of at least 8 characters', () => {
     expect(validateSignupInput('a@example.com', 'short', 'alice')).toBe(
-      'Password must be at least 8 characters.'
+      'Le mot de passe doit contenir au moins 8 caractères.'
     );
   });
 

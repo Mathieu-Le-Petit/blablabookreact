@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByShelf } from './shelves';
+import { formatBookCount, groupByShelf, SHELF_LABELS } from './shelves';
 import type { UserBookWithBook } from './types';
 
 function makeUserBook(overrides: Partial<UserBookWithBook>): UserBookWithBook {
@@ -47,5 +47,19 @@ describe('groupByShelf', () => {
 
   it('returns empty arrays for shelves with no books', () => {
     expect(groupByShelf([])).toEqual({ want_to_read: [], reading: [], read: [] });
+  });
+});
+
+describe('SHELF_LABELS', () => {
+  it('labels shelves in French', () => {
+    expect(SHELF_LABELS).toEqual({ want_to_read: 'À lire', reading: 'En cours', read: 'Lu' });
+  });
+});
+
+describe('formatBookCount', () => {
+  it('counts books with French plural rules', () => {
+    expect(formatBookCount(0)).toBe('0 livre');
+    expect(formatBookCount(1)).toBe('1 livre');
+    expect(formatBookCount(2)).toBe('2 livres');
   });
 });

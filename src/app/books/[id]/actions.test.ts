@@ -15,25 +15,25 @@ function baseInput() {
 describe('validateUpdateUserBookInput', () => {
   it('rejects a rating outside 1-5', () => {
     expect(validateUpdateUserBookInput({ ...baseInput(), rating: 0 })).toBe(
-      'Rating must be between 1 and 5.'
+      'La note doit être comprise entre 1 et 5.'
     );
     expect(validateUpdateUserBookInput({ ...baseInput(), rating: 6 })).toBe(
-      'Rating must be between 1 and 5.'
+      'La note doit être comprise entre 1 et 5.'
     );
   });
 
   it('rejects a progress percent outside 0-100', () => {
     expect(
       validateUpdateUserBookInput({ ...baseInput(), progressPercent: 101 })
-    ).toBe('Progress percent must be between 0 and 100.');
+    ).toBe('Le pourcentage doit être compris entre 0 et 100.');
     expect(
       validateUpdateUserBookInput({ ...baseInput(), progressPercent: -1 })
-    ).toBe('Progress percent must be between 0 and 100.');
+    ).toBe('Le pourcentage doit être compris entre 0 et 100.');
   });
 
   it('rejects negative progress pages', () => {
     expect(validateUpdateUserBookInput({ ...baseInput(), progressPages: -5 })).toBe(
-      'Progress pages cannot be negative.'
+      'Le nombre de pages lues ne peut pas être négatif.'
     );
   });
 
