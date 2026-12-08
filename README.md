@@ -143,6 +143,6 @@ npm run lint
 
 ## Credits
 
-Home page banner: [*Long Room Interior, Trinity College Dublin, Ireland*](https://commons.wikimedia.org/wiki/File:Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg) by Diliff, via Wikimedia Commons, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cropped and recompressed for the site; the cropped image is shared under the same license.
+Home page banner: [*Long Room Interior, Trinity College Dublin, Ireland*](https://commons.wikimedia.org/wiki/File:Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg) by David Iliff (Diliff), via Wikimedia Commons, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cropped and recompressed for the site; the cropped image is shared under the same license.
 
 Book covers are displayed from Google Books.

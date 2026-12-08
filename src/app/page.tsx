@@ -3,30 +3,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BookCover } from '@/components/book-cover';
 import { FEATURED_BOOKS, pickRandomBooks } from '@/lib/featured-books';
+import { FEATURES, PHOTO_CREDIT, PHOTO_LICENSE, PHOTO_PAGE } from '@/lib/home-content';
 import { createClient } from '@/lib/supabase/server';
 
 // Rendered on every request: signed-in users are redirected, and visitors
 // get a new set of books each time.
 export const dynamic = 'force-dynamic';
 
-const PHOTO_PAGE =
-  'https://commons.wikimedia.org/wiki/File:Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg';
-const PHOTO_LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr';
-
-const FEATURES = [
-  {
-    title: 'Trois étagères',
-    text: '« À lire », « En cours » et « Lu » : chaque livre trouve sa place.',
-  },
-  {
-    title: 'Votre progression',
-    text: 'Notez où vous en êtes, en pages ou en pourcentage.',
-  },
-  {
-    title: 'Vos notes et vos avis',
-    text: 'Donnez une note sur 5 et gardez une trace de ce que vous en avez pensé.',
-  },
-];
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -59,7 +42,7 @@ export default async function HomePage() {
       </div>
       <p className="mx-auto max-w-5xl px-5 pt-2 text-right text-xs text-muted">
         <a href={PHOTO_PAGE} className="hover:underline">
-          Photo&nbsp;: Diliff, Long Room, Trinity College Dublin
+          {PHOTO_CREDIT}
         </a>
         ,{' '}
         <a href={PHOTO_LICENSE} className="hover:underline">
