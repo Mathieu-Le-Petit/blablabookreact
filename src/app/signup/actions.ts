@@ -1,2 +1,2 @@
-export { validateSignupInput } from './validation';
+export { signupErrorMessage, validateSignupInput } from './validation';
 export { signupAction } from './signup-server-action';

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { searchBooksAction, importBookAction } from './actions';
 import type { BookMetadata } from '@/lib/types';
+import { formatResultCount } from '@/lib/result-count';
 import { BookCover } from '@/components/book-cover';
 import { inputClassName } from '@/components/form-field';
 
@@ -83,7 +84,7 @@ export function SearchForm() {
         )}
         {!isSearching && results.length > 0 && (
           <p className="mb-4 text-sm text-muted">
-            {results.length === 1 ? '1 résultat' : `${results.length} résultats`} pour « {searchedFor} »
+            {formatResultCount(results.length)} pour « {searchedFor} »
           </p>
         )}
       </div>

@@ -14,7 +14,7 @@ export async function updateUserBookAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'Vous devez être connecté pour modifier ce livre.' };
+    return { error: 'Connectez-vous pour modifier ce livre.' };
   }
 
   const validationError = validateUpdateUserBookInput(input);

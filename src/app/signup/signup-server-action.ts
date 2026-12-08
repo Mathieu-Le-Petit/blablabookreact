@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { validateSignupInput } from './validation';
+import { signupErrorMessage, validateSignupInput } from './validation';
 
 export async function signupAction(
   _prevState: { error?: string } | undefined,
@@ -25,7 +25,7 @@ export async function signupAction(
   });
 
   if (error) {
-    return { error: 'Impossible de créer votre compte. Réessayez.' };
+    return { error: signupErrorMessage(error.code) };
   }
 
   redirect('/library');

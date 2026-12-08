@@ -1,6 +1,6 @@
 # BlaBlaBook
 
-A reading tracker: search for books, put them on your shelves (Want to Read, Reading, Read), rate them, write a review and follow your reading progress.
+A reading tracker: search for books, put them on your shelves (« À lire », « En cours », « Lu »: want to read, reading, read), rate them, write a review and follow your reading progress.
 
 This is a rebuild in React / Next.js of a project I first made during my web developer training at O'Clock. It was built with Claude Code, following a written spec and plan (see [How it was built](#how-it-was-built)).
 
@@ -8,7 +8,7 @@ This is a rebuild in React / Next.js of a project I first made during my web dev
 
 The interface is in French.
 
-![The library page, with the Reading, Want to Read and Read shelves](docs/screenshots/library.png)
+![The library page, with the En cours, À lire and Lu shelves](docs/screenshots/library.png)
 
 ![A book page, with shelf, rating, reading progress and review](docs/screenshots/book-detail.png)
 
@@ -17,7 +17,7 @@ _Screenshots taken with sample data._
 ## Features
 
 - Sign up and log in with email and password
-- Search Google Books and add a result to your Want to Read shelf
+- Search Google Books and add a result to your « À lire » (want to read) shelf
 - Library grouped by shelf, with reading progress and ratings shown under each cover
 - Book page: move the book to another shelf, rate it from 1 to 5, track progress in pages or percent, write a review
 - Each user only ever sees their own data, enforced in the database with Row Level Security

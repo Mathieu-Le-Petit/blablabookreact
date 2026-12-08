@@ -54,7 +54,7 @@ export default async function LibraryPage() {
     .returns<UserBookRow[]>();
 
   if (error) {
-    throw new Error('Impossible de charger votre bibliothèque.');
+    throw new Error('Could not load your library.');
   }
 
   const userBooks: UserBookWithBook[] = (data ?? []).map((row) => ({

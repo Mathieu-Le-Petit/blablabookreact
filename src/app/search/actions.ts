@@ -30,7 +30,7 @@ export async function importBookAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'Vous devez être connecté pour ajouter un livre.' };
+    return { error: 'Connectez-vous pour ajouter un livre.' };
   }
 
   const { data: bookRow, error: upsertError } = await supabase

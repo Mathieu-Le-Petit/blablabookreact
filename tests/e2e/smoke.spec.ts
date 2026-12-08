@@ -20,7 +20,7 @@ test('sign up, add a book, and rate it', async ({ page }) => {
   await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
 
   await expect(page.getByText('Dune', { exact: false }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Ajouter à « À lire »' }).first().click();
+  await page.getByRole('button', { name: 'Ajouter à «\u00A0À lire\u00A0»' }).first().click();
   await expect(page.getByText('Ajouté', { exact: true }).first()).toBeVisible();
 
   await page.goto('/library');

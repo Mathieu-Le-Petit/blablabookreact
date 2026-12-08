@@ -37,7 +37,7 @@ function ShelfCaption({ userBook }: { userBook: UserBookWithBook }) {
       <p className="font-serif text-sm leading-snug line-clamp-2">{userBook.book.title}</p>
       {userBook.shelf === 'reading' && percent !== null && (
         <div className="mt-1.5 flex items-center gap-2">
-          <ProgressBar percent={percent} label={`Progression de ${userBook.book.title}`} />
+          <ProgressBar percent={percent} label={`Progression : ${userBook.book.title}`} />
           <span className="text-xs text-muted">{formatPercent(percent)}</span>
         </div>
       )}
