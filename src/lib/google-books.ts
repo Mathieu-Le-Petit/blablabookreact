@@ -24,7 +24,8 @@ export function mapVolumeToBook(volume: GoogleBooksVolume): BookMetadata {
     authors: info.authors ?? [],
     coverUrl: toSecureCoverUrl(info.imageLinks?.thumbnail ?? null),
     description: info.description ?? null,
-    pageCount: info.pageCount ?? null,
+    // Google Books sends 0 when it does not know the page count.
+    pageCount: info.pageCount && info.pageCount > 0 ? info.pageCount : null,
   };
 }
 

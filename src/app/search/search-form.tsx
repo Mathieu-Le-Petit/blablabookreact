@@ -104,7 +104,7 @@ export function SearchForm() {
               <div className="min-w-0 flex-1">
                 <p className="font-serif text-lg font-semibold leading-snug">{book.title}</p>
                 {book.authors.length > 0 && <p className="text-muted">{book.authors.join(', ')}</p>}
-                {book.pageCount && <p className="mt-1 text-sm text-muted">{book.pageCount} pages</p>}
+                {book.pageCount ? <p className="mt-1 text-sm text-muted">{book.pageCount} pages</p> : null}
                 <div className="mt-3">
                   {isAdded ? (
                     <p className="flex flex-wrap items-center gap-x-3 text-sm">

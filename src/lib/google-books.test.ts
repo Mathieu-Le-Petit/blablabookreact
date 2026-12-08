@@ -36,4 +36,10 @@ describe('mapVolumeToBook', () => {
       pageCount: null,
     });
   });
+
+  it('treats a page count of 0 as unknown, as Google Books uses 0 when it has none', () => {
+    const volume = { id: 'zero', volumeInfo: { title: 'Dune', pageCount: 0 } };
+
+    expect(mapVolumeToBook(volume).pageCount).toBeNull();
+  });
 });
