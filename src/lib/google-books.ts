@@ -8,6 +8,7 @@ interface GoogleBooksVolume {
     authors?: string[];
     description?: string;
     pageCount?: number;
+    language?: string;
     imageLinks?: { thumbnail?: string };
   };
 }
@@ -44,5 +45,11 @@ export async function searchGoogleBooks(query: string): Promise<BookMetadata[]> 
   }
 
   const data: GoogleBooksResponse = await response.json();
-  return (data.items ?? []).map(mapVolumeToBook);
+  // The site is for French-speaking readers: French editions come first.
+  // Google's langRestrict parameter barely filters, so we sort ourselves;
+  // the sort is stable, so Google's relevance order holds within each group.
+  const volumes = [...(data.items ?? [])].sort(
+    (a, b) => Number(b.volumeInfo?.language === 'fr') - Number(a.volumeInfo?.language === 'fr')
+  );
+  return volumes.map(mapVolumeToBook);
 }

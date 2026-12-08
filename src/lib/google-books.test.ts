@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { mapVolumeToBook } from './google-books';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mapVolumeToBook, searchGoogleBooks } from './google-books';
 
 describe('mapVolumeToBook', () => {
   it('maps a full Google Books volume to BookMetadata', () => {
@@ -41,5 +41,21 @@ describe('mapVolumeToBook', () => {
     const volume = { id: 'zero', volumeInfo: { title: 'Dune', pageCount: 0 } };
 
     expect(mapVolumeToBook(volume).pageCount).toBeNull();
+  });
+});
+
+describe('searchGoogleBooks', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('puts French editions first and keeps the others in their order', async () => {
+    const volume = (id: string, language: string) => ({ id, volumeInfo: { title: id, language } });
+    const items = [volume('en-1', 'en'), volume('fr-1', 'fr'), volume('es-1', 'es'), volume('fr-2', 'fr')];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ items }))));
+
+    const results = await searchGoogleBooks('Dune');
+
+    expect(results.map((book) => book.googleBooksId)).toEqual(['fr-1', 'fr-2', 'en-1', 'es-1']);
   });
 });
