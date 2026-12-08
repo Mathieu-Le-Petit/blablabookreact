@@ -75,9 +75,9 @@ export default async function BookDetailPage({
           {data.book.authors.length > 0 && (
             <p className="mt-2 text-lg text-muted">{data.book.authors.join(', ')}</p>
           )}
-          {data.book.page_count && (
+          {data.book.page_count ? (
             <p className="mt-1 text-sm text-muted">{data.book.page_count} pages</p>
-          )}
+          ) : null}
           {data.book.description && (
             <p className="mt-5 max-w-prose text-muted line-clamp-6">{data.book.description}</p>
           )}
