@@ -8,6 +8,8 @@ This is a rebuild in React / Next.js of a project I first made during my web dev
 
 The interface is in French.
 
+![The home page for visitors: a library banner, what BlaBlaBook does, and four books picked at random](docs/screenshots/home.png)
+
 ![The library page, with the En cours, À lire and Lu shelves](docs/screenshots/library.png)
 
 ![A book page, with shelf, rating, reading progress and review](docs/screenshots/book-detail.png)
@@ -16,6 +18,7 @@ _Screenshots taken with sample data._
 
 ## Features
 
+- A home page for visitors: what the site does, and four well-known books picked at random on every visit from a hand-curated list
 - Sign up and log in with email and password
 - Search Google Books and add a result to your « À lire » (want to read) shelf
 - Library grouped by shelf, with reading progress and ratings shown under each cover
@@ -126,8 +129,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit test
 ## Tests
 
 ```bash
-npm test          # unit tests (validation, shelf grouping, progress, Google Books mapping)
-npm run test:e2e  # end-to-end: sign up, search, add a book, rate it (needs a running Supabase project)
+npm test          # unit tests (validation, shelf grouping, progress, Google Books mapping, featured books)
+npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it (needs a running Supabase project)
 npm run lint
 ```
 
@@ -137,3 +140,9 @@ npm run lint
 - A demo account with sample data
 - Remove a book from the library
 - Reading statistics (books read per year, pages per month)
+
+## Credits
+
+Home page banner: [*Long Room Interior, Trinity College Dublin, Ireland*](https://commons.wikimedia.org/wiki/File:Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg) by Diliff, via Wikimedia Commons, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cropped and recompressed for the site; the cropped image is shared under the same license.
+
+Book covers are displayed from Google Books.
