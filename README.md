@@ -6,6 +6,8 @@ This is a rebuild in React / Next.js of a project I first made during my web dev
 
 **Live:** https://blablabook.appartement.workers.dev (create an account to try it).
 
+The interface is in French.
+
 ![The library page, with the Reading, Want to Read and Read shelves](docs/screenshots/library.png)
 
 ![A book page, with shelf, rating, reading progress and review](docs/screenshots/book-detail.png)
