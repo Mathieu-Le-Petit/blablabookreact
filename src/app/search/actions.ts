@@ -16,7 +16,7 @@ export async function searchBooksAction(
     const results = await searchGoogleBooks(query);
     return { results };
   } catch {
-    return { error: 'Search is unavailable right now. Please try again.' };
+    return { error: 'La recherche est indisponible pour le moment. Réessayez.' };
   }
 }
 
@@ -30,7 +30,7 @@ export async function importBookAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'You must be signed in to add a book.' };
+    return { error: 'Vous devez être connecté pour ajouter un livre.' };
   }
 
   const { data: bookRow, error: upsertError } = await supabase
@@ -50,7 +50,7 @@ export async function importBookAction(
     .single();
 
   if (upsertError || !bookRow) {
-    return { error: 'Could not save this book. Please try again.' };
+    return { error: 'Impossible d’enregistrer ce livre. Réessayez.' };
   }
 
   const { error: insertError } = await supabase.from('user_books').insert({
@@ -61,9 +61,9 @@ export async function importBookAction(
 
   if (insertError) {
     if (insertError.code === '23505') {
-      return { error: 'This book is already in your library.' };
+      return { error: 'Ce livre est déjà dans votre bibliothèque.' };
     }
-    return { error: 'Could not add this book to your library.' };
+    return { error: 'Impossible d’ajouter ce livre à votre bibliothèque.' };
   }
 
   revalidatePath('/library');

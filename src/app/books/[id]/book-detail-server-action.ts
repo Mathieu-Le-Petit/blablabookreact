@@ -14,7 +14,7 @@ export async function updateUserBookAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'You must be signed in to update this book.' };
+    return { error: 'Vous devez être connecté pour modifier ce livre.' };
   }
 
   const validationError = validateUpdateUserBookInput(input);
@@ -36,7 +36,7 @@ export async function updateUserBookAction(
     .select('id');
 
   if (error || !data || data.length === 0) {
-    return { error: 'Could not save your changes.' };
+    return { error: 'Impossible d’enregistrer vos modifications.' };
   }
 
   revalidatePath(`/books/${input.userBookId}`);

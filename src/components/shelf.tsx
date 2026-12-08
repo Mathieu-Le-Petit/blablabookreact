@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Shelf as ShelfId, UserBookWithBook } from '@/lib/types';
-import { SHELF_LABELS } from '@/lib/shelves';
-import { getProgressPercent } from '@/lib/progress';
+import { formatBookCount, SHELF_LABELS } from '@/lib/shelves';
+import { formatPercent, getProgressPercent } from '@/lib/progress';
 import { BookCover } from './book-cover';
 import { ProgressBar } from './progress-bar';
 import { StarRating } from './star-rating';
@@ -9,14 +9,10 @@ import { StarRating } from './star-rating';
 const COVER_WIDTH = 112;
 
 const EMPTY_MESSAGES: Record<ShelfId, string> = {
-  want_to_read: 'Nothing waiting yet. Search for a book to add it here.',
-  reading: 'Not reading anything right now. Move a book here from its page.',
-  read: 'Books you finish will land here.',
+  want_to_read: 'Rien en attente pour l’instant. Recherchez un livre pour l’ajouter ici.',
+  reading: 'Aucune lecture en cours. Déplacez un livre ici depuis sa page.',
+  read: 'Les livres que vous terminez arriveront ici.',
 };
-
-function countLabel(count: number): string {
-  return count === 1 ? '1 book' : `${count} books`;
-}
 
 // The plank is the one decorative element of the app: covers stand on a
 // wooden shelf, bottom-aligned like real books of different heights.
@@ -41,8 +37,8 @@ function ShelfCaption({ userBook }: { userBook: UserBookWithBook }) {
       <p className="font-serif text-sm leading-snug line-clamp-2">{userBook.book.title}</p>
       {userBook.shelf === 'reading' && percent !== null && (
         <div className="mt-1.5 flex items-center gap-2">
-          <ProgressBar percent={percent} label={`${userBook.book.title} progress`} />
-          <span className="text-xs text-muted">{percent}%</span>
+          <ProgressBar percent={percent} label={`Progression de ${userBook.book.title}`} />
+          <span className="text-xs text-muted">{formatPercent(percent)}</span>
         </div>
       )}
       {userBook.shelf === 'read' && userBook.rating !== null && (
@@ -72,7 +68,7 @@ export function Shelf({
         <h2 id={headingId} className="font-serif text-2xl font-semibold">
           {SHELF_LABELS[shelf]}
         </h2>
-        <span className="text-sm text-muted">{countLabel(userBooks.length)}</span>
+        <span className="text-sm text-muted">{formatBookCount(userBooks.length)}</span>
       </div>
 
       {userBooks.length === 0 ? (

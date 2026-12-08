@@ -50,14 +50,14 @@ export function SearchForm() {
     <div>
       <form onSubmit={handleSearch} role="search" className="mb-8 flex gap-2">
         <label htmlFor="search-query" className="sr-only">
-          Search by title or author
+          Rechercher par titre ou auteur
         </label>
         <input
           id="search-query"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by title or author"
+          placeholder="Titre ou auteur"
           className={`${inputClassName} flex-1 text-lg`}
         />
         <button
@@ -65,12 +65,12 @@ export function SearchForm() {
           disabled={isSearching}
           className="rounded bg-library px-5 py-2 font-medium text-white hover:bg-library-dark disabled:opacity-60"
         >
-          Search
+          Rechercher
         </button>
       </form>
 
       <div aria-live="polite">
-        {isSearching && <p className="text-muted">Searching…</p>}
+        {isSearching && <p className="text-muted">Recherche…</p>}
         {!isSearching && error && (
           <p role="alert" className="text-danger">
             {error}
@@ -78,12 +78,12 @@ export function SearchForm() {
         )}
         {!isSearching && !error && searchedFor && results.length === 0 && (
           <p className="text-muted">
-            No books found for “{searchedFor}”. Try another title or the author’s name.
+            Aucun livre trouvé pour « {searchedFor} ». Essayez un autre titre ou le nom de l’auteur.
           </p>
         )}
         {!isSearching && results.length > 0 && (
           <p className="mb-4 text-sm text-muted">
-            {results.length} results for “{searchedFor}”
+            {results.length === 1 ? '1 résultat' : `${results.length} résultats`} pour « {searchedFor} »
           </p>
         )}
       </div>
@@ -108,9 +108,9 @@ export function SearchForm() {
                 <div className="mt-3">
                   {isAdded ? (
                     <p className="flex flex-wrap items-center gap-x-3 text-sm">
-                      <span className="font-medium text-library">Added</span>
+                      <span className="font-medium text-library">Ajouté</span>
                       <Link href="/library" className="text-library underline underline-offset-2">
-                        See it in your library
+                        Voir dans ma bibliothèque
                       </Link>
                     </p>
                   ) : (
@@ -120,7 +120,7 @@ export function SearchForm() {
                       disabled={addingId === book.googleBooksId}
                       className="rounded border border-library px-3 py-1.5 text-sm font-medium text-library hover:bg-library-soft disabled:opacity-60"
                     >
-                      {addingId === book.googleBooksId ? 'Adding…' : 'Add to Want to Read'}
+                      {addingId === book.googleBooksId ? 'Ajout…' : 'Ajouter à « À lire »'}
                     </button>
                   )}
                   {addError && (

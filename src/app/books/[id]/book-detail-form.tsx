@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { updateUserBookAction } from './actions';
 import type { Shelf } from '@/lib/types';
 import { SHELVES, SHELF_LABELS } from '@/lib/shelves';
-import { getProgressPercent } from '@/lib/progress';
+import { formatPercent, getProgressPercent } from '@/lib/progress';
 import { inputClassName } from '@/components/form-field';
 import { ProgressBar } from '@/components/progress-bar';
 
@@ -72,7 +72,7 @@ export function BookDetailForm({
   return (
     <form onSubmit={handleSubmit} className="mt-10 space-y-8 border-t border-line pt-8">
       <fieldset>
-        <legend className="mb-2 font-medium">Shelf</legend>
+        <legend className="mb-2 font-medium">Étagère</legend>
         <div className="inline-flex flex-wrap rounded border border-line bg-white p-1">
           {SHELVES.map((s) => (
             <button
@@ -94,14 +94,14 @@ export function BookDetailForm({
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 font-medium">Rating</legend>
+        <legend className="mb-2 font-medium">Note</legend>
         <div className="flex items-center gap-1">
           {RATINGS.map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={rating === value}
-              aria-label={`Rate ${value} out of 5`}
+              aria-label={`Noter ${value} sur 5`}
               onClick={() => {
                 setRating(value);
                 markDirty();
@@ -122,18 +122,18 @@ export function BookDetailForm({
               }}
               className="ml-3 text-sm text-muted underline underline-offset-2 hover:text-ink"
             >
-              Clear rating
+              Effacer la note
             </button>
           )}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 font-medium">Reading progress</legend>
+        <legend className="mb-2 font-medium">Progression</legend>
         <div className="flex flex-wrap items-end gap-4">
           <div>
             <label htmlFor="progressPages" className="mb-1 block text-sm text-muted">
-              {pageCount ? `Pages read (of ${pageCount})` : 'Pages read'}
+              {pageCount ? `Pages lues (sur ${pageCount})` : 'Pages lues'}
             </label>
             <input
               id="progressPages"
@@ -150,7 +150,7 @@ export function BookDetailForm({
           </div>
           <div>
             <label htmlFor="progressPercent" className="mb-1 block text-sm text-muted">
-              Or percent
+              Ou en pourcentage
             </label>
             <input
               id="progressPercent"
@@ -168,15 +168,15 @@ export function BookDetailForm({
         </div>
         {shownPercent !== null && (
           <div className="mt-3 flex max-w-sm items-center gap-3">
-            <ProgressBar percent={shownPercent} label="Reading progress" />
-            <span className="text-sm text-muted">{shownPercent}%</span>
+            <ProgressBar percent={shownPercent} label="Progression de lecture" />
+            <span className="text-sm text-muted">{formatPercent(shownPercent)}</span>
           </div>
         )}
       </fieldset>
 
       <div>
         <label htmlFor="review" className="mb-2 block font-medium">
-          Review
+          Avis
         </label>
         <textarea
           id="review"
@@ -186,7 +186,7 @@ export function BookDetailForm({
             markDirty();
           }}
           rows={5}
-          placeholder="What did you think?"
+          placeholder="Qu’en avez-vous pensé ?"
           className={`${inputClassName} max-w-prose`}
         />
       </div>
@@ -197,11 +197,11 @@ export function BookDetailForm({
           disabled={isPending}
           className="rounded bg-library px-5 py-2.5 font-medium text-white hover:bg-library-dark disabled:opacity-60"
         >
-          {isPending ? 'Saving…' : 'Save changes'}
+          {isPending ? 'Enregistrement…' : 'Enregistrer'}
         </button>
         <p aria-live="polite" className="text-sm">
           {error && <span className="text-danger">{error}</span>}
-          {saved && !error && <span className="text-library">Changes saved.</span>}
+          {saved && !error && <span className="text-library">Modifications enregistrées.</span>}
         </p>
       </div>
     </form>

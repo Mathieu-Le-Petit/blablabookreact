@@ -54,7 +54,7 @@ export default async function LibraryPage() {
     .returns<UserBookRow[]>();
 
   if (error) {
-    throw new Error('Could not load your library.');
+    throw new Error('Impossible de charger votre bibliothèque.');
   }
 
   const userBooks: UserBookWithBook[] = (data ?? []).map((row) => ({
@@ -86,13 +86,13 @@ export default async function LibraryPage() {
   return (
     <main className="mx-auto max-w-5xl px-5 py-10">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight">My library</h1>
+        <h1 className="font-serif text-4xl font-semibold tracking-tight">Ma bibliothèque</h1>
         {userBooks.length === 0 && (
           <Link
             href="/search"
             className="rounded bg-library px-4 py-2 font-medium text-white hover:bg-library-dark"
           >
-            Find your first book
+            Trouver votre premier livre
           </Link>
         )}
       </div>
