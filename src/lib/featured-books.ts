@@ -99,7 +99,7 @@ export const FEATURED_BOOKS: readonly FeaturedBook[] = [
   {
     googleBooksId: 'ei9OnwEACAAJ',
     title: 'Harry Potter à l’école des sorciers',
-    author: 'J. K. Rowling',
+    author: 'J.\u00a0K.\u00a0Rowling',
     coverUrl: 'https://books.google.com/books/content?id=ei9OnwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
   },
   {
@@ -129,13 +129,13 @@ export const FEATURED_BOOKS: readonly FeaturedBook[] = [
   {
     googleBooksId: 'wJyVDAAAQBAJ',
     title: 'Le Hobbit',
-    author: 'J. R. R. Tolkien',
+    author: 'J.\u00a0R.\u00a0R.\u00a0Tolkien',
     coverUrl: 'https://books.google.com/books/content?id=wJyVDAAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
   },
   {
     googleBooksId: 'q09yQgAACAAJ',
     title: 'La Communauté de l’Anneau',
-    author: 'J. R. R. Tolkien',
+    author: 'J.\u00a0R.\u00a0R.\u00a0Tolkien',
     coverUrl: 'https://books.google.com/books/content?id=q09yQgAACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
   },
   {
