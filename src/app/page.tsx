@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BookCover } from '@/components/book-cover';
+import { FeatureCarousel } from '@/components/feature-carousel';
 import { FEATURED_BOOKS, pickRandomBooks } from '@/lib/featured-books';
 import { FEATURES, PHOTO_CREDIT, PHOTO_LICENSE, PHOTO_PAGE } from '@/lib/home-content';
 import { createClient } from '@/lib/supabase/server';
@@ -63,14 +64,7 @@ export default async function HomePage() {
           font envie, suivez ceux que vous lisez et souvenez-vous de ce que vous avez pensé de
           chacun.
         </p>
-        <ul className="mt-8 grid gap-6 sm:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <li key={feature.title} className="border-l-4 border-oak pl-4">
-              <h3 className="font-serif text-lg font-semibold">{feature.title}</h3>
-              <p className="mt-1 text-muted">{feature.text}</p>
-            </li>
-          ))}
-        </ul>
+        <FeatureCarousel features={FEATURES} />
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             href="/signup"

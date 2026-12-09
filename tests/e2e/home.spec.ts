@@ -41,6 +41,48 @@ test.describe('on a phone', () => {
     const banner = page.locator('img[src*="long-room-trinity-college"]');
     await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-960\.jpg$/);
   });
+
+  test('shows the features as a swipeable row with dots', async ({ page }) => {
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Atouts de BlaBlaBook' });
+    await expect(row).toHaveAttribute('tabindex', '0');
+    await expect(row.getByRole('list').getByRole('listitem')).toHaveCount(3);
+    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect(page.getByRole('button', { name: /^Atout \d sur 3/ })).toHaveCount(3);
+    const first = page.getByRole('button', { name: 'Atout 1 sur 3\u00a0: Trois étagères' });
+    const third = page.getByRole('button', { name: 'Atout 3 sur 3\u00a0: Vos notes et vos avis' });
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    await third.click();
+    await expect(third).toHaveAttribute('aria-current', 'true');
+    await expect(first).not.toHaveAttribute('aria-current', 'true');
+    await expect(row.getByRole('heading', { name: 'Vos notes et vos avis' })).toBeInViewport();
+  });
+
+  test('the dots are spaced apart', async ({ page }) => {
+    await page.goto('/');
+    const boxes = await Promise.all(
+      (await page.getByRole('button', { name: /^Atout \d sur 3/ }).all()).map(async (dot) => (await dot.boundingBox())!)
+    );
+    expect(boxes).toHaveLength(3);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].x - (boxes[i - 1].x + boxes[i - 1].width)).toBeGreaterThanOrEqual(8);
+    }
+  });
+
+  test('scrolling the row with the keyboard moves the dot', async ({ page }) => {
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Atouts de BlaBlaBook' });
+    await row.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('button', { name: /^Atout 2 sur 3/ })).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('swiping to the end, without the dots, moves the dot', async ({ page }) => {
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Atouts de BlaBlaBook' });
+    await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+    await expect(page.getByRole('button', { name: /^Atout 3 sur 3/ })).toHaveAttribute('aria-current', 'true');
+  });
 });
 
 test.describe('on a 320 px screen', () => {
@@ -56,5 +98,22 @@ test.describe('on a 320 px screen', () => {
       expect(coverBox.x).toBeGreaterThanOrEqual(itemBox.x - 0.5);
       expect(coverBox.x + coverBox.width).toBeLessThanOrEqual(itemBox.x + itemBox.width + 0.5);
     }
+  });
+});
+
+test.describe('on a large screen', () => {
+  test.use({ viewport: { width: 1024, height: 800 } });
+
+  test('shows the three features side by side, without dots or extra tab stop', async ({ page }) => {
+    await page.goto('/');
+    const features = page.getByRole('region', { name: 'Ce que vous pouvez faire' });
+    for (const name of ['Trois étagères', 'Votre progression', 'Vos notes et vos avis']) {
+      await expect(features.getByRole('heading', { name })).toBeInViewport();
+    }
+    await expect(features.getByRole('list').getByRole('listitem')).toHaveCount(3);
+    await expect(page.getByRole('button', { name: /^Atout \d sur 3/ })).toHaveCount(0);
+    // Nothing to scroll here: no landmark and no tab stop for the row.
+    await expect(page.locator('main [tabindex="0"]')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Atouts de BlaBlaBook' })).toHaveCount(0);
   });
 });
