@@ -25,6 +25,7 @@ _Screenshots taken with sample data._
 - Search Google Books and add a result to your « À lire » (want to read) shelf
 - Library grouped by shelf, with reading progress and ratings shown under each cover
 - Book page: move the book to another shelf, rate it from 1 to 5, track progress in pages or percent, write a review, or remove it from your library (after a confirmation)
+- Reading statistics: books read, books and pages read this year, pages read per month over the last twelve months and books read per year, as charts with their data table
 - Each user only ever sees their own data, enforced in the database with Row Level Security
 
 ## Stack
@@ -45,13 +46,15 @@ _Screenshots taken with sample data._
 - **Sessions** are refreshed in `middleware.ts`, which also redirects signed-out visitors away from `/library`, `/search` and `/books/*`.
 - **Google Books** is only called from the server, so the API key never reaches the browser.
 - **Security** relies on Row Level Security policies in Postgres (`supabase/migrations`): a user can only read and change their own `user_books` rows, whatever the application code does.
+- **Reading statistics** come from the database: a trigger dates each book when it moves to « En cours » or « Lu », and another records every change in pages read in `reading_events`, so pages per month count what was actually read and when. Readers can only read that history; only the trigger writes it.
 - **Keep-alive**: Supabase pauses free projects after 7 days without database activity, so a daily Cloudflare cron (`worker.ts`) calls a trivial `keep_alive()` SQL function.
 
 Data model:
 
 - `profiles`: one row per user, created by a trigger on signup
 - `books`: shared cache of Google Books metadata, keyed by `google_books_id`, so the same book is stored once for all users
-- `user_books`: what a user did with a book (shelf, rating, review, progress); the core table of the app
+- `user_books`: what a user did with a book (shelf, rating, review, progress, start and finish dates); the core table of the app
+- `reading_events`: one row per change in pages read, signed (a correction is negative), filled by a trigger
 
 The full design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-07-02-book-tracker-mvp-design.md).
 
@@ -76,7 +79,7 @@ Requirements: Node.js 22.12 or later and a free [Supabase](https://supabase.com)
    npm install
    ```
 
-2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0004`). They create the tables, the Row Level Security policies, the API privileges and the keep-alive function. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
+2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0005`). They create the tables, the Row Level Security policies, the API privileges, the keep-alive function and the reading-statistics triggers. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
 
 3. Create `.env.local` at the root of the project:
 
@@ -131,15 +134,14 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit test
 ## Tests
 
 ```bash
-npm test          # unit tests (validation, shelf grouping, progress, Google Books mapping, featured books)
-npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it, remove it (needs a running Supabase project)
+npm test          # unit tests (validation, shelf grouping, progress, Google Books mapping, featured books, statistics), and the migrations run on PGlite
+npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it, finish it and see it in the statistics, remove it (needs a running Supabase project)
 npm run lint
 ```
 
 ## What's next
 
 - Component tests with Testing Library
-- Reading statistics (books read per year, pages per month)
 
 ## Credits
 
