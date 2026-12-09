@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BookCover } from '@/components/book-cover';
@@ -25,13 +24,18 @@ export default async function HomePage() {
   return (
     <main>
       <div className="relative h-56 overflow-hidden bg-library-dark sm:h-80">
-        <Image
+        {/* Images are not optimized on the free Cloudflare plan, so the two
+            sizes are listed here: phones get the 960 px copy. The banner is
+            2:1 and fills a 224 px (320 px from sm) high box, hence the
+            minimum widths in sizes. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src="/images/long-room-trinity-college.jpg"
+          srcSet="/images/long-room-trinity-college-960.jpg 960w, /images/long-room-trinity-college.jpg 1920w"
+          sizes="(min-width: 640px) max(100vw, 640px), max(100vw, 448px)"
           alt="La Long Room de la bibliothèque du Trinity College de Dublin, bordée de rayonnages de livres anciens"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/35 to-black/10" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-5 pb-8">
@@ -50,7 +54,10 @@ export default async function HomePage() {
         </a>
       </p>
 
-      <section className="mx-auto max-w-5xl px-5 py-10">
+      <section aria-labelledby="features-heading" className="mx-auto max-w-5xl px-5 py-10">
+        <h2 id="features-heading" className="sr-only">
+          Ce que vous pouvez faire
+        </h2>
         <p className="max-w-2xl text-lg">
           BlaBlaBook est votre bibliothèque personnelle en ligne. Gardez la liste des livres qui vous
           font envie, suivez ceux que vous lisez et souvenez-vous de ce que vous avez pensé de
@@ -59,7 +66,7 @@ export default async function HomePage() {
         <ul className="mt-8 grid gap-6 sm:grid-cols-3">
           {FEATURES.map((feature) => (
             <li key={feature.title} className="border-l-4 border-oak pl-4">
-              <h2 className="font-serif text-lg font-semibold">{feature.title}</h2>
+              <h3 className="font-serif text-lg font-semibold">{feature.title}</h3>
               <p className="mt-1 text-muted">{feature.text}</p>
             </li>
           ))}
@@ -95,6 +102,7 @@ export default async function HomePage() {
                     {book.title}
                   </span>
                   <span className="text-sm text-muted">{book.author}</span>
+                  <span className="sr-only">, créez votre compte pour l’ajouter</span>
                 </Link>
               </li>
             ))}

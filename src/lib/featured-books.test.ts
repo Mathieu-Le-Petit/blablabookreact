@@ -33,6 +33,12 @@ describe('FEATURED_BOOKS', () => {
     expect(new Set(FEATURED_BOOKS.map((b) => b.googleBooksId)).size).toBe(FEATURED_BOOKS.length);
   });
 
+  it('keeps initials together with no-break spaces, so « J. K. » never splits', () => {
+    for (const book of FEATURED_BOOKS) {
+      expect(book.author).not.toMatch(/\p{Lu}\.\u0020/u);
+    }
+  });
+
   it('gives every book a title, an author and an https Google Books cover', () => {
     for (const book of FEATURED_BOOKS) {
       expect(book.title.trim()).not.toBe('');
