@@ -24,7 +24,7 @@ _Screenshots taken with sample data._
 - Sign up and log in with email and password
 - Search Google Books and add a result to your « À lire » (want to read) shelf
 - Library grouped by shelf, with reading progress and ratings shown under each cover
-- Book page: move the book to another shelf, rate it from 1 to 5, track progress in pages or percent, write a review
+- Book page: move the book to another shelf, rate it from 1 to 5, track progress in pages or percent, write a review, or remove it from your library (after a confirmation)
 - Each user only ever sees their own data, enforced in the database with Row Level Security
 
 ## Stack
@@ -132,14 +132,13 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit test
 
 ```bash
 npm test          # unit tests (validation, shelf grouping, progress, Google Books mapping, featured books)
-npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it (needs a running Supabase project)
+npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it, remove it (needs a running Supabase project)
 npm run lint
 ```
 
 ## What's next
 
 - Component tests with Testing Library
-- Remove a book from the library
 - Reading statistics (books read per year, pages per month)
 
 ## Credits
