@@ -123,13 +123,18 @@ Since the build bundles `.env.local`, changing an environment variable means dep
 
 ### Continuous deployment
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit tests on every pull request. On every push to `main`, it runs the same checks, then builds and deploys to Cloudflare. It needs these repository secrets:
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit tests on every pull request, then the end-to-end tests on the production build. On every push to `main`, it runs the same checks and tests, then builds and deploys to Cloudflare. It needs these repository secrets:
 
 | Secret | Where to find it |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token → "Edit Cloudflare Workers" template |
 | `CLOUDFLARE_ACCOUNT_ID` | `npx wrangler whoami` |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `GOOGLE_BOOKS_API_KEY` | Same values as `.env.local` |
+| `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY` | A second Supabase project, for the end-to-end tests only (see below) |
+
+The end-to-end tests sign up a new user on every run, so they use a Supabase project of their own, never the production one. To set it up: create a second free project, run the migrations in `supabase/migrations` in its SQL editor, and turn off "Confirm email" as for production. A daily workflow (`.github/workflows/keep-alive-e2e-db.yml`) keeps it from being paused; GitHub stops scheduled workflows after 60 days without a commit, so after a long pause, run it once by hand from the Actions tab, or restore the project in Supabase.
+
+Each new migration must be run on both projects.
 
 ## Tests
 
