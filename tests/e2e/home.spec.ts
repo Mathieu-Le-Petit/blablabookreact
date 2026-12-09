@@ -41,6 +41,19 @@ test.describe('on a phone', () => {
     const banner = page.locator('img[src*="long-room-trinity-college"]');
     await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-960\.jpg$/);
   });
+
+  test('shows the features as a swipeable row with dots', async ({ page }) => {
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Atouts de BlaBlaBook' });
+    await expect(row).toHaveAttribute('tabindex', '0');
+    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect(page.getByRole('button', { name: /^Atout \d sur 3$/ })).toHaveCount(3);
+    await expect(page.getByRole('button', { name: 'Atout 1 sur 3' })).toHaveAttribute('aria-current', 'true');
+    await page.getByRole('button', { name: 'Atout 3 sur 3' }).click();
+    await expect(page.getByRole('button', { name: 'Atout 3 sur 3' })).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('button', { name: 'Atout 1 sur 3' })).not.toHaveAttribute('aria-current', 'true');
+    await expect(row.getByRole('heading', { name: 'Vos notes et vos avis' })).toBeInViewport();
+  });
 });
 
 test.describe('on a 320 px screen', () => {
@@ -56,5 +69,19 @@ test.describe('on a 320 px screen', () => {
       expect(coverBox.x).toBeGreaterThanOrEqual(itemBox.x - 0.5);
       expect(coverBox.x + coverBox.width).toBeLessThanOrEqual(itemBox.x + itemBox.width + 0.5);
     }
+  });
+});
+
+test.describe('on a large screen', () => {
+  test.use({ viewport: { width: 1024, height: 800 } });
+
+  test('shows the three features side by side, without dots', async ({ page }) => {
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Atouts de BlaBlaBook' });
+    for (const name of ['Trois étagères', 'Votre progression', 'Vos notes et vos avis']) {
+      await expect(row.getByRole('heading', { name })).toBeInViewport();
+    }
+    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+    await expect(page.getByRole('button', { name: /^Atout \d sur 3$/ })).toHaveCount(0);
   });
 });
