@@ -6,12 +6,7 @@ This is a rebuild in React / Next.js of a project I first made during my web dev
 
 **Live:** https://blablabook.appartement.workers.dev
 
-**Demo account:** to look around without signing up, log in with
-
-- Email: `test-cloudflare-preview@example.com`
-- Password: `TestPreview2026!`
-
-Its library already holds seven books across the three shelves, with ratings, a review and reading progress. The account is shared: what you change there, other visitors will see.
+**Demo account:** a demo account shows the site in use, without signing up first. Its library holds seven books across the three shelves (*Sapiens* and *Dune* in « En cours », *Les Misérables* and two *Fondation* books in « À lire », *Le Petit Prince* and *L’Étranger* in « Lu »), with ratings, reviews and reading progress. Login details on request.
 
 The interface is in French.
 
