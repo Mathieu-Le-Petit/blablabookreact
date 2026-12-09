@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { BookDetailForm } from './book-detail-form';
+import { RemoveBookButton } from './remove-book-button';
 import { BookCover } from '@/components/book-cover';
 import type { Shelf } from '@/lib/types';
 
@@ -91,6 +92,8 @@ export default async function BookDetailPage({
             initialProgressPages={data.progress_pages}
             initialProgressPercent={data.progress_percent}
           />
+
+          <RemoveBookButton userBookId={data.id} />
         </div>
       </div>
     </main>
