@@ -122,7 +122,7 @@ test.describe('on a large screen', () => {
 - [ ] **Step 2: Run** `npx playwright test tests/e2e/home.spec.ts` — Expected: the two new tests FAIL (no region named "Atouts de BlaBlaBook"), the others PASS.
 
 - [ ] **Step 3: Implement `FeatureCarousel`**
-  - Container `<div role="region" aria-label="Atouts de BlaBlaBook" tabIndex={0}>` wrapping the `<ul>`, so the existing h3 test still sees three headings. The `<ul>` is the scroller: `flex snap-x snap-mandatory gap-4 overflow-x-auto` + hidden scrollbar (`[scrollbar-width:none]`), and `sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible`. Put `tabIndex`/role/name on the scroller itself (the `<ul>` keeps its list role inside a wrapping div if needed — the region must be the element whose `scrollWidth` the test reads).
+  - The scroller is a wrapping `<div role="region" aria-label="Atouts de BlaBlaBook" tabIndex={0}>` with `snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] sm:overflow-visible` (the e2e tests read its `scrollWidth`). Inside it, the `<ul>` keeps its list role: `flex gap-4 sm:grid sm:grid-cols-3 sm:gap-6`. Snap alignment on the `<li>` works because the div is their nearest scroll container.
   - Each `<li>`: current classes plus `w-[85%] shrink-0 snap-start sm:w-auto`.
   - State `current` updated on the scroller's `scroll` event via `currentIndex(el.scrollLeft, offsets, el.scrollWidth - el.clientWidth)`, offsets from each `li.offsetLeft - first.offsetLeft`.
   - Dots: `<div className="mt-4 flex justify-center gap-2 sm:hidden">`, three `<button type="button" aria-label={`Atout ${i + 1} sur ${n}`} aria-current={i === current ? 'true' : undefined}>`, a visible dot of at least 24 × 24 px tap target; current dot in `bg-oak`, others in `bg-line`.
