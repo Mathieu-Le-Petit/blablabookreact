@@ -30,4 +30,16 @@ test('sign up, add a book, and rate it', async ({ page }) => {
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
 
   await expect(page.getByText('Modifications enregistrées.')).toBeVisible();
+
+  // Cancelling keeps the book.
+  await page.getByRole('button', { name: 'Retirer de ma bibliothèque' }).click();
+  await expect(page.getByRole('button', { name: 'Annuler' })).toBeFocused();
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await expect(page.getByRole('button', { name: 'Retirer de ma bibliothèque' })).toBeFocused();
+
+  // Confirming removes it and goes back to an empty library.
+  await page.getByRole('button', { name: 'Retirer de ma bibliothèque' }).click();
+  await page.getByRole('button', { name: 'Oui, retirer' }).click();
+  await expect(page).toHaveURL(/\/library$/);
+  await expect(page.getByRole('link', { name: 'Trouver votre premier livre' })).toBeVisible();
 });
