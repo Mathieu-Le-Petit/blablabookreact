@@ -20,7 +20,7 @@ _Screenshots taken with sample data._
 
 ## Features
 
-- A home page for visitors: what the site does, and four well-known books picked at random on every visit from a hand-curated list
+- A home page for visitors: what the site does (on phones, its three features sit in a row you swipe), and four well-known books picked at random on every visit from a hand-curated list
 - Sign up and log in with email and password
 - Search Google Books and add a result to your « À lire » (want to read) shelf
 - Library grouped by shelf, with reading progress and ratings shown under each cover
