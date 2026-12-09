@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTECTED_PATHS = ['/library', '/search', '/books'];
+const PROTECTED_PATHS = ['/library', '/search', '/books', '/stats'];
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some(

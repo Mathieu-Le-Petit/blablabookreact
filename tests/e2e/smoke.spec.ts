@@ -31,6 +31,19 @@ test('sign up, add a book, and rate it', async ({ page }) => {
 
   await expect(page.getByText('Modifications enregistrées.')).toBeVisible();
 
+  // Finishing it shows in the statistics.
+  await page.getByRole('button', { name: 'Lu', exact: true }).click();
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect(page.getByText('Modifications enregistrées.')).toBeVisible();
+  const bookUrl = page.url();
+  await page.getByRole('link', { name: 'Mes statistiques' }).click();
+  await expect(page).toHaveURL(/\/stats$/);
+  const thisYear = new Date().getFullYear();
+  await expect(page.getByRole('definition').filter({ hasText: /^1$/ })).toHaveCount(2);
+  await expect(page.getByText(`Livres lus en ${thisYear}`)).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Pages lues par mois' })).toBeVisible();
+  await page.goto(bookUrl);
+
   // Cancelling keeps the book.
   await page.getByRole('button', { name: 'Retirer de ma bibliothèque' }).click();
   await expect(page.getByRole('button', { name: 'Annuler' })).toBeFocused();
