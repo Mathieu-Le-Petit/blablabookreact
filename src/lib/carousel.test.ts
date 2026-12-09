@@ -17,5 +17,11 @@ describe('currentIndex', () => {
     expect(currentIndex(519.5, offsets, 520)).toBe(2);
   });
 
+  it('measures the last item from where it really stops', () => {
+    // The last item stops at 520, not 600: at 430 it is nearer than the second.
+    expect(currentIndex(430, offsets, 520)).toBe(2);
+    expect(currentIndex(400, offsets, 520)).toBe(1);
+  });
+
   it('is 0 when nothing scrolls', () => expect(currentIndex(0, offsets, 0)).toBe(0));
 });

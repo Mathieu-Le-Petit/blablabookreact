@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { currentIndex } from '@/lib/carousel';
 
 interface Feature {
@@ -14,6 +14,19 @@ interface Feature {
 export function FeatureCarousel({ features }: { features: readonly Feature[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
+  // Only a row that overflows (phones) is a named region and a tab stop;
+  // measured after mount, so the server and the first render agree.
+  const [scrollable, setScrollable] = useState(false);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const measure = () => setScrollable(el.scrollWidth > el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   function itemOffsets(el: HTMLDivElement): number[] {
     const items = Array.from(el.querySelectorAll('li'));
@@ -41,9 +54,9 @@ export function FeatureCarousel({ features }: { features: readonly Feature[] }) 
     <div className="mt-8">
       <div
         ref={scroller}
-        role="region"
-        aria-label="Atouts de BlaBlaBook"
-        tabIndex={0}
+        role={scrollable ? 'region' : undefined}
+        aria-label={scrollable ? 'Atouts de BlaBlaBook' : undefined}
+        tabIndex={scrollable ? 0 : undefined}
         onScroll={handleScroll}
         className="snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] sm:overflow-visible"
       >
@@ -56,15 +69,15 @@ export function FeatureCarousel({ features }: { features: readonly Feature[] }) 
           ))}
         </ul>
       </div>
-      <div className="mt-3 flex justify-center sm:hidden">
+      <div className="mt-3 flex justify-center gap-2 sm:hidden">
         {features.map((feature, index) => (
           <button
             key={feature.title}
             type="button"
-            aria-label={`Atout ${index + 1} sur ${features.length}`}
+            aria-label={`Atout ${index + 1} sur ${features.length}\u00a0: ${feature.title}`}
             aria-current={index === current ? 'true' : undefined}
             onClick={() => goTo(index)}
-            className="grid size-6 place-items-center"
+            className="grid size-8 place-items-center"
           >
             <span className={`size-2.5 rounded-full ${index === current ? 'bg-oak' : 'bg-line'}`} />
           </button>
