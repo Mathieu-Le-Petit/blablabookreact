@@ -28,8 +28,46 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
 
-  deploy:
+  # End-to-end tests against a Supabase project of their own, never the
+  # production one: every run signs up a new user. See "Continuous
+  # deployment" in the README for its setup.
+  e2e:
     needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install -g npm@11
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Write .env.local for the test project
+        env:
+          SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          GOOGLE_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::E2E_SUPABASE_URL and E2E_SUPABASE_ANON_KEY secrets are missing"
+            exit 1
+          fi
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$SUPABASE_KEY"
+            echo "GOOGLE_BOOKS_API_KEY=$GOOGLE_KEY"
+          } > .env.local
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  deploy:
+    needs: [check, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:

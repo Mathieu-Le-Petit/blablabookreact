@@ -1,0 +1,22 @@
+name: Keep the e2e database awake
+
+# Supabase pauses free projects after 7 days without database activity. The
+# production project has the Cloudflare cron (worker.ts); the e2e project
+# only sees traffic when a pull request runs, so this pings it every day.
+# Note: GitHub turns scheduled workflows off after 60 days without a commit.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call keep_alive()
+        env:
+          SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail-with-body -sS -X POST "${SUPABASE_URL%/}/rest/v1/rpc/keep_alive" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}'
