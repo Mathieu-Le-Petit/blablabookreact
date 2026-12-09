@@ -4,7 +4,14 @@ A reading tracker: search for books, put them on your shelves (« À lire », «
 
 This is a rebuild in React / Next.js of a project I first made during my web developer training at O'Clock. It was built with Claude Code, following a written spec and plan (see [How it was built](#how-it-was-built)).
 
-**Live:** https://blablabook.appartement.workers.dev (create an account to try it).
+**Live:** https://blablabook.appartement.workers.dev
+
+**Demo account:** to look around without signing up, log in with
+
+- Email: `test-cloudflare-preview@example.com`
+- Password: `TestPreview2026!`
+
+Its library already holds seven books across the three shelves, with ratings, a review and reading progress. The account is shared: what you change there, other visitors will see.
 
 The interface is in French.
 
@@ -137,7 +144,6 @@ npm run lint
 ## What's next
 
 - Component tests with Testing Library
-- A demo account with sample data
 - Remove a book from the library
 - Reading statistics (books read per year, pages per month)
 
