@@ -16,6 +16,8 @@ The interface is in French.
 
 ![A book page, with shelf, rating, reading progress and review](docs/screenshots/book-detail.png)
 
+![The statistics page: books read, books and pages read this year, pages read per month and books read per year](docs/screenshots/stats.png)
+
 _Screenshots taken with sample data._
 
 ## Features
@@ -36,16 +38,16 @@ _Screenshots taken with sample data._
 | Styling | Tailwind CSS 4 |
 | Data and auth | Supabase (Postgres + Auth) via `@supabase/ssr` |
 | External API | Google Books API |
-| Tests | Vitest (unit), Playwright (end-to-end) |
+| Tests | Vitest (unit, and the SQL migrations on PGlite), Playwright (end-to-end, in CI) |
 | Hosting | Cloudflare Workers (free plan) via `@opennextjs/cloudflare` |
 
 ## Architecture
 
 - **Reads** happen in Server Components, which query Supabase directly on the server.
 - **Writes** all go through Server Actions, which validate their input, write to Supabase and revalidate the affected page. There is no separate `/api` layer: no other client (mobile app, public API) needs one.
-- **Sessions** are refreshed in `middleware.ts`, which also redirects signed-out visitors away from `/library`, `/search` and `/books/*`.
+- **Sessions** are refreshed in `middleware.ts`, which also redirects signed-out visitors away from `/library`, `/search`, `/books/*` and `/stats`.
 - **Google Books** is only called from the server, so the API key never reaches the browser.
-- **Security** relies on Row Level Security policies in Postgres (`supabase/migrations`): a user can only read and change their own `user_books` rows, whatever the application code does.
+- **Security** relies on Row Level Security policies in Postgres (`supabase/migrations`): a user can only read and change their own `user_books` rows, and only read their own `reading_events`, whatever the application code does.
 - **Reading statistics** come from the database: a trigger dates each book when it moves to « En cours » or « Lu », and another records every change in pages read in `reading_events`, so pages per month count what was actually read and when. Readers can only read that history; only the trigger writes it.
 - **Keep-alive**: Supabase pauses free projects after 7 days without database activity, so a daily Cloudflare cron (`worker.ts`) calls a trivial `keep_alive()` SQL function.
 
@@ -56,7 +58,7 @@ Data model:
 - `user_books`: what a user did with a book (shelf, rating, review, progress, start and finish dates); the core table of the app
 - `reading_events`: one row per change in pages read, signed (a correction is negative), filled by a trigger
 
-The full design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-07-02-book-tracker-mvp-design.md).
+The full design is in [`docs/superpowers/specs`](docs/superpowers/specs): the [MVP spec](docs/superpowers/specs/2026-07-02-book-tracker-mvp-design.md), then one spec per later feature.
 
 ## How it was built
 
@@ -67,11 +69,13 @@ The project was built with [Claude Code](https://claude.com/claude-code), using 
 3. **Implementation**: one branch per task, with unit tests for the logic, merged into `develop` through pull requests.
 4. **Review**: each task was reviewed against the plan, then the whole branch got a final review. Findings were fixed in their own commits, for example an explicit ownership check on book updates and a missing database policy.
 
+Every feature since (French interface, home page, removing a book, reading statistics, end-to-end tests in CI) followed the same steps on a smaller scale: a spec, a plan when the work called for one, a branch and a pull request into `main`, merged only once CI passes.
+
 My role was to frame each task, review what the agent produced, and decide what went in. The commit history shows that process task by task.
 
 ## Running it locally
 
-Requirements: Node.js 22.12 or later and a free [Supabase](https://supabase.com) project.
+Requirements: Node.js 22.12 or later, npm 11 (the npm 10 bundled with Node 22 rejects the lockfile: `npm install -g npm@11`, or prefix commands with `npx npm@11`) and a free [Supabase](https://supabase.com) project.
 
 1. Install the dependencies:
 
@@ -140,9 +144,11 @@ Each new migration must be run on both projects.
 
 ```bash
 npm test          # unit tests (validation, shelf grouping, progress, Google Books mapping, featured books, statistics), and the migrations run on PGlite
-npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it, finish it and see it in the statistics, remove it (needs a running Supabase project)
+npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it, finish it and see it in the statistics, remove it
 npm run lint
 ```
+
+The end-to-end tests run in CI on every pull request, against the test project described in [Continuous deployment](#continuous-deployment). To run them locally, `.env.local` must point to a Supabase project: each run signs up a new `smoke-…@example.com` user there, so prefer the test project to production.
 
 ## What's next
 
