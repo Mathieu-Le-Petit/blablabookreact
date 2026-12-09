@@ -16,6 +16,8 @@ The interface is in French.
 
 ![A book page, with shelf, rating, reading progress and review](docs/screenshots/book-detail.png)
 
+![The statistics page: books read, books and pages read this year, pages read per month and books read per year](docs/screenshots/stats.png)
+
 _Screenshots taken with sample data._
 
 ## Features
