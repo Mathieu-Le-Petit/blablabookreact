@@ -6,7 +6,7 @@ test('sign up, add a book, and rate it', async ({ page }) => {
   await page.goto('/signup');
   await page.getByLabel('Nom d’utilisateur').fill('smoketest');
   await page.getByLabel('E-mail').fill(uniqueEmail);
-  await page.getByLabel('Mot de passe').fill('password123');
+  await page.getByLabel('Mot de passe').fill('Smoke-Test-2026!');
   await page.getByRole('button', { name: 'Créer mon compte' }).click();
 
   // This assumes the Supabase project has "Confirm email" disabled, so

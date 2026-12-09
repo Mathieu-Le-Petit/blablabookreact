@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import Link from 'next/link';
 import { signupAction } from './actions';
+import { PASSWORD_MIN_LENGTH } from './validation';
 import { AuthPanel, primaryButtonClassName } from '@/components/auth-panel';
 import { FormField } from '@/components/form-field';
 
@@ -23,8 +24,8 @@ export default function SignupPage() {
           type="password"
           placeholder="Mot de passe"
           autoComplete="new-password"
-          minLength={8}
-          hint="Au moins 8 caractères."
+          minLength={PASSWORD_MIN_LENGTH}
+          hint={`Au moins ${PASSWORD_MIN_LENGTH} caractères, dont un caractère spécial (! ? @ # $ % & * - _…).`}
           required
         />
         {state?.error && (
