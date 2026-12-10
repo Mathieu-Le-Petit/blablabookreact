@@ -1,5 +1,6 @@
 import type { BookMetadata } from '@/lib/types';
 import { toSecureCoverUrl } from '@/lib/covers';
+import { toIsbn10 } from '@/lib/isbn';
 
 interface GoogleBooksVolume {
   id: string;
@@ -11,6 +12,7 @@ interface GoogleBooksVolume {
     language?: string;
     imageLinks?: { thumbnail?: string };
   };
+  industryIdentifiers?: { type: string; identifier: string }[];
 }
 
 interface GoogleBooksResponse {
@@ -32,8 +34,8 @@ export function mapVolumeToBook(volume: GoogleBooksVolume): BookMetadata {
   };
 }
 
-export async function searchGoogleBooks(query: string): Promise<BookMetadata[]> {
-  const params = new URLSearchParams({ q: query, maxResults: '20' });
+async function fetchVolumes(q: string): Promise<GoogleBooksVolume[]> {
+  const params = new URLSearchParams({ q, maxResults: '20' });
   if (process.env.GOOGLE_BOOKS_API_KEY) {
     params.set('key', process.env.GOOGLE_BOOKS_API_KEY);
   }
@@ -47,11 +49,42 @@ export async function searchGoogleBooks(query: string): Promise<BookMetadata[]> 
   }
 
   const data: GoogleBooksResponse = await response.json();
+  return data.items ?? [];
+}
+
+export async function searchGoogleBooks(query: string): Promise<BookMetadata[]> {
   // The site is for French-speaking readers: French editions come first.
   // Google's langRestrict parameter barely filters, so we sort ourselves;
   // the sort is stable, so Google's relevance order holds within each group.
-  const volumes = [...(data.items ?? [])].sort(
+  const volumes = [...(await fetchVolumes(query))].sort(
     (a, b) => Number(b.volumeInfo?.language === 'fr') - Number(a.volumeInfo?.language === 'fr')
   );
   return volumes.map(mapVolumeToBook);
+}
+
+function carriesIsbn(volume: GoogleBooksVolume, isbn13: string): boolean {
+  const isbn10 = toIsbn10(isbn13);
+  return (volume.industryIdentifiers ?? []).some(
+    ({ type, identifier }) =>
+      (type === 'ISBN_13' && identifier === isbn13) ||
+      (type === 'ISBN_10' && isbn10 !== null && identifier === isbn10)
+  );
+}
+
+// Finds the one volume for an ISBN-13, or null. Throws when Google is unreachable.
+export async function findGoogleBookByIsbn(isbn13: string): Promise<BookMetadata | null> {
+  // Google matched these on its ISBN index: keep one carrying the ISBN, else one
+  // with no identifiers at all. A volume listing only other ISBNs is never kept.
+  const matched = await fetchVolumes(`isbn:${isbn13}`);
+  const volume =
+    matched.find((candidate) => carriesIsbn(candidate, isbn13)) ??
+    matched.find((candidate) => !candidate.industryIdentifiers?.length);
+  if (volume) {
+    return { ...mapVolumeToBook(volume), isbn: isbn13 };
+  }
+
+  // The plain query ranks by text, so a wrong book can come first: keep only
+  // volumes that carry the ISBN.
+  const plain = (await fetchVolumes(isbn13)).find((candidate) => carriesIsbn(candidate, isbn13));
+  return plain ? { ...mapVolumeToBook(plain), isbn: isbn13 } : null;
 }

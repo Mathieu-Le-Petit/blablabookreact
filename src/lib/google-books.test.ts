@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mapVolumeToBook, searchGoogleBooks } from './google-books';
+import { findGoogleBookByIsbn, mapVolumeToBook, searchGoogleBooks } from './google-books';
 
 describe('mapVolumeToBook', () => {
   it('maps a full Google Books volume to BookMetadata', () => {
@@ -61,5 +61,110 @@ describe('searchGoogleBooks', () => {
     const results = await searchGoogleBooks('Dune');
 
     expect(results.map((book) => book.googleBooksId)).toEqual(['fr-1', 'fr-2', 'en-1', 'es-1']);
+  });
+});
+
+describe('findGoogleBookByIsbn', () => {
+  const isbn = '9782070368228'; // ISBN-10: 207036822X
+  const base = 'https://www.googleapis.com/books/v1/volumes';
+  const volume = (id: string, identifiers?: { type: string; identifier: string }[]) => ({
+    id,
+    volumeInfo: { title: id },
+    ...(identifiers ? { industryIdentifiers: identifiers } : {}),
+  });
+  const reply = (items?: unknown[]) => new Response(JSON.stringify(items ? { items } : {}));
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('returns the isbn: hit that carries the ISBN, with the isbn set', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(reply([volume('right', [{ type: 'ISBN_13', identifier: isbn }])]));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const book = await findGoogleBookByIsbn(isbn);
+
+    expect(book?.googleBooksId).toBe('right');
+    expect(book?.isbn).toBe(isbn);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe(`${base}?q=isbn%3A${isbn}&maxResults=20`);
+  });
+
+  it('appends the API key when one is set', async () => {
+    vi.stubEnv('GOOGLE_BOOKS_API_KEY', 'secret');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(reply([volume('right', [{ type: 'ISBN_13', identifier: isbn }])]));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await findGoogleBookByIsbn(isbn);
+
+    expect(fetchMock.mock.calls[0][0]).toBe(`${base}?q=isbn%3A${isbn}&maxResults=20&key=secret`);
+  });
+
+  it('never keeps a volume that lists only other ISBNs, and returns null when the plain query finds nothing', async () => {
+    const other = volume('other', [{ type: 'ISBN_13', identifier: '9780141036144' }]);
+    const fetchMock = vi.fn().mockResolvedValueOnce(reply([other])).mockResolvedValueOnce(reply());
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await findGoogleBookByIsbn(isbn)).toBeNull();
+    expect(fetchMock.mock.calls[1][0]).toBe(`${base}?q=${isbn}&maxResults=20`);
+  });
+
+  it('falls back to the plain query and keeps only the volume carrying the ISBN', async () => {
+    const wrong = volume('jour-de-courage', [{ type: 'ISBN_13', identifier: '9782246000000' }]);
+    const right = volume('right', [{ type: 'ISBN_13', identifier: isbn }]);
+    const fetchMock = vi.fn().mockResolvedValueOnce(reply()).mockResolvedValueOnce(reply([wrong, right]));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const book = await findGoogleBookByIsbn(isbn);
+
+    expect(book?.googleBooksId).toBe('right');
+    expect(book?.isbn).toBe(isbn);
+  });
+
+  it('does not accept a volume without identifiers from the plain query', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(reply())
+      .mockResolvedValueOnce(reply([volume('bare')]));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await findGoogleBookByIsbn(isbn)).toBeNull();
+  });
+
+  it('accepts an isbn: hit with no industryIdentifiers', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply([volume('bare')])));
+
+    expect((await findGoogleBookByIsbn(isbn))?.googleBooksId).toBe('bare');
+  });
+
+  it('prefers a volume carrying the ISBN over an earlier one without identifiers', async () => {
+    const right = volume('right', [{ type: 'ISBN_13', identifier: isbn }]);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply([volume('bare'), right])));
+
+    expect((await findGoogleBookByIsbn(isbn))?.googleBooksId).toBe('right');
+  });
+
+  it('matches through the ISBN_10', async () => {
+    const tenOnly = volume('ten', [{ type: 'ISBN_10', identifier: '207036822X' }]);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply([tenOnly])));
+
+    expect((await findGoogleBookByIsbn(isbn))?.googleBooksId).toBe('ten');
+  });
+
+  it('throws on an HTTP error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 503 })));
+
+    await expect(findGoogleBookByIsbn(isbn)).rejects.toThrow('503');
+  });
+
+  it('lets a network failure propagate', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network down')));
+
+    await expect(findGoogleBookByIsbn(isbn)).rejects.toThrow('network down');
   });
 });
