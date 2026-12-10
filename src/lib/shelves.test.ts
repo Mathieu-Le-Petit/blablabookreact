@@ -19,6 +19,8 @@ function makeUserBook(overrides: Partial<UserBookWithBook>): UserBookWithBook {
     book: {
       id: 'b1',
       googleBooksId: 'g1',
+      openLibraryId: null,
+      isbn: null,
       title: 'Dune',
       authors: ['Frank Herbert'],
       coverUrl: null,

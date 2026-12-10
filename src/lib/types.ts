@@ -1,7 +1,9 @@
 export type Shelf = 'want_to_read' | 'reading' | 'read';
 
 export interface BookMetadata {
-  googleBooksId: string;
+  googleBooksId: string | null;
+  openLibraryId: string | null;
+  isbn: string | null;
   title: string;
   authors: string[];
   coverUrl: string | null;
