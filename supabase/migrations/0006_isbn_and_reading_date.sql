@@ -58,8 +58,10 @@ begin
 end;
 $$;
 
--- A book leaving « Lu » takes its pages off the day they were counted, and
--- its new state is logged today.
+-- A book leaving « Lu » takes off only what its finishing counted: the rows
+-- logged at its finish date (a book read through « En cours » first had its
+-- earlier pages logged earlier, and they stay). What is left of its new state
+-- is logged today.
 create or replace function public.log_reading_progress()
 returns trigger
 language plpgsql
@@ -70,6 +72,7 @@ declare
   v_page_count int;
   v_new int;
   v_old int := 0;
+  v_finish int;
 begin
   select b.page_count into v_page_count from public.books b where b.id = new.book_id;
 
@@ -85,13 +88,18 @@ begin
       values (new.user_id, new.id, v_new, coalesce(new.finished_at, now()));
     end if;
   elsif old.shelf = 'read' and new.shelf <> 'read' then
-    if v_old <> 0 then
+    -- Finishing, and inserts into « Lu », log at exactly finished_at.
+    select coalesce(sum(e.pages), 0) into v_finish
+    from public.reading_events e
+    where e.user_book_id = old.id and e.read_at = old.finished_at;
+
+    if v_finish <> 0 then
       insert into public.reading_events (user_id, user_book_id, pages, read_at)
-      values (new.user_id, new.id, -v_old, old.finished_at);
+      values (new.user_id, new.id, -v_finish, old.finished_at);
     end if;
-    if v_new <> 0 then
+    if v_new - (v_old - v_finish) <> 0 then
       insert into public.reading_events (user_id, user_book_id, pages, read_at)
-      values (new.user_id, new.id, v_new, now());
+      values (new.user_id, new.id, v_new - (v_old - v_finish), now());
     end if;
   elsif v_new - v_old <> 0 then
     insert into public.reading_events (user_id, user_book_id, pages, read_at)

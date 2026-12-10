@@ -205,7 +205,7 @@ describe('0006 ISBN books and reading dates', () => {
     await expect(
       db.query(
         `insert into user_books (id, user_id, book_id, shelf, finished_at)
-         values ('${userBook(6)}', '${U1}', '${book(6)}', 'read', now() + interval '1 day')`
+         values ('${userBook(6)}', '${U2}', '${book(6)}', 'read', now() + interval '1 day')`
       )
     ).rejects.toThrow(/finished_at cannot be in the future/);
     await db.exec(
@@ -234,5 +234,27 @@ describe('0006 ISBN books and reading dates', () => {
       [-400, '2019-03-12'],
       [100, today()],
     ]);
+  });
+
+  it('a book read through « En cours » first only loses, on leaving « Lu », what its finishing counted', async () => {
+    await db.exec(`
+      insert into books (id, google_books_id, title, page_count) values ('${book(8)}', 'g8', 'Par étapes', 400);
+      insert into user_books (id, user_id, book_id, shelf, progress_pages)
+        values ('${userBook(8)}', '${U1}', '${book(8)}', 'reading', 100);
+      update reading_events set read_at = '2026-01-15T12:00:00Z' where user_book_id = '${userBook(8)}';
+      update user_books set shelf = 'read' where id = '${userBook(8)}';
+      update user_books set finished_at = '2026-03-10T12:00:00Z' where id = '${userBook(8)}';
+      update reading_events set read_at = '2026-03-10T12:00:00Z' where user_book_id = '${userBook(8)}' and pages = 300;
+      update user_books set shelf = 'reading', progress_pages = 100 where id = '${userBook(8)}';
+    `);
+    const events = await rows<{ month: string; pages: number }>(
+      `select to_char(read_at, 'YYYY-MM') as month, sum(pages)::int as pages
+       from reading_events where user_book_id = '${userBook(8)}' group by 1 order by 1`
+    );
+    expect(events.map((e) => [e.month, e.pages])).toEqual([
+      ['2026-01', 100],
+      ['2026-03', 0],
+    ]);
+    expect(sum(await pagesOf(8))).toBe(100);
   });
 });
