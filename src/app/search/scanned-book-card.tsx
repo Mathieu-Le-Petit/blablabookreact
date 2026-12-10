@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { BookCover } from '@/components/book-cover';
 import { inputClassName } from '@/components/form-field';
@@ -19,6 +19,8 @@ export function ScannedBookCard({
   onCancel: () => void;
 }) {
   const name = useId();
+  const titleId = useId();
+  const cardRef = useRef<HTMLElement>(null);
   const [shelf, setShelf] = useState<Shelf>('want_to_read');
   const [date, setDate] = useState('');
   const [unknown, setUnknown] = useState(false);
@@ -27,6 +29,12 @@ export function ScannedBookCard({
   const [isAdding, startAdd] = useTransition();
 
   const valid = shelf !== 'read' || unknown || date !== '';
+
+  // The scanner has just closed: focus the card, so its title is read out and
+  // the shelf choice is the next stop.
+  useEffect(() => {
+    cardRef.current?.focus();
+  }, []);
 
   function handleAdd() {
     setError(null);
@@ -44,7 +52,12 @@ export function ScannedBookCard({
   }
 
   return (
-    <div className="mb-8 rounded border border-line p-5">
+    <section
+      ref={cardRef}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      className="mb-8 rounded border border-line p-5 outline-none"
+    >
       <div className="flex gap-5">
         <BookCover
           title={book.title}
@@ -54,7 +67,9 @@ export function ScannedBookCard({
           className="shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <p className="font-serif text-lg font-semibold leading-snug">{book.title}</p>
+          <h2 id={titleId} className="font-serif text-lg font-semibold leading-snug">
+            {book.title}
+          </h2>
           {book.authors.length > 0 && <p className="text-muted">{book.authors.join(', ')}</p>}
           {book.pageCount ? <p className="mt-1 text-sm text-muted">{book.pageCount} pages</p> : null}
         </div>
@@ -150,6 +165,6 @@ export function ScannedBookCard({
           )}
         </>
       )}
-    </div>
+    </section>
   );
 }
