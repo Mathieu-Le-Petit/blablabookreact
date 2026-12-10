@@ -92,7 +92,7 @@ export function SearchForm() {
 
   return (
     <div>
-      <form onSubmit={handleSearch} role="search" className="mb-8 flex gap-2">
+      <form onSubmit={handleSearch} role="search" className="mb-8 flex flex-wrap gap-2">
         <label htmlFor="search-query" className="sr-only">
           Titre, auteur ou ISBN
         </label>
@@ -102,7 +102,7 @@ export function SearchForm() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Titre, auteur ou ISBN"
-          className={`${inputClassName} flex-1 text-lg`}
+          className={`${inputClassName} min-w-0 flex-1 basis-0 text-lg`}
         />
         <button
           type="submit"
@@ -116,7 +116,7 @@ export function SearchForm() {
             type="button"
             onClick={openScanner}
             disabled={scanLookup}
-            className="rounded border border-library px-4 py-2 font-medium text-library hover:bg-library-soft disabled:opacity-60"
+            className="w-full rounded border border-library px-4 py-2 font-medium text-library hover:bg-library-soft disabled:opacity-60 sm:w-auto"
           >
             Scanner un code-barres
           </button>

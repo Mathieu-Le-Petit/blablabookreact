@@ -101,6 +101,12 @@ export function BarcodeScanner({
         video.srcObject = stream;
         const detector = await createDetector();
         await video.play();
+        // detect() throws InvalidStateError until the video has a frame.
+        if (video.readyState < 2) {
+          await new Promise<void>((resolve) =>
+            video.addEventListener('loadeddata', () => resolve(), { once: true })
+          );
+        }
         // Loads the reader now, so a failure shows instead of a camera that never reads.
         await detector.detect(video);
 

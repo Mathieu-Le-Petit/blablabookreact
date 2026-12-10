@@ -28,7 +28,7 @@ _Screenshots taken with sample data._
 - Scan a book's barcode with your phone's camera, then pick its shelf (and, for « Lu », the date you read it, or « Je ne sais plus »)
 - Library grouped by shelf, with reading progress and ratings shown under each cover
 - Book page: move the book to another shelf, rate it from 1 to 5, track progress in pages or percent, write a review, or remove it from your library (after a confirmation)
-- Reading statistics: books read, books and pages read this year, pages read per month over the last twelve months and books read per year, as charts with their data table
+- Reading statistics: books read, books and pages read this year, pages read per month over the last twelve months and books read per year, as charts with their data table. A book in « Lu » whose reading date is « Je ne sais plus » counts in « Livres lus » only, not in a year or a month
 - Each user only ever sees their own data, enforced in the database with Row Level Security
 
 ## Stack
@@ -55,7 +55,7 @@ _Screenshots taken with sample data._
 Data model:
 
 - `profiles`: one row per user, created by a trigger on signup
-- `books`: shared cache of Google Books metadata, keyed by `google_books_id`, so the same book is stored once for all users
+- `books`: shared book metadata, stored once for all users. Each row comes from Google Books (`google_books_id`) or Open Library (`open_library_id`), at least one of the two (`books_has_source`), and may carry an `isbn`
 - `user_books`: what a user did with a book (shelf, rating, review, progress, start and finish dates); the core table of the app
 - `reading_events`: one row per change in pages read, signed (a correction is negative), filled by a trigger
 
@@ -139,7 +139,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit test
 
 The end-to-end tests sign up a new user on every run, so they use a Supabase project of their own, never the production one. To set it up: create a second free project, run the migrations in `supabase/migrations` in its SQL editor, and turn off "Confirm email" as for production. A daily workflow (`.github/workflows/keep-alive-e2e-db.yml`) keeps it from being paused; GitHub stops scheduled workflows after 60 days without a commit, so after a long pause, run it once by hand from the Actions tab, or restore the project in Supabase.
 
-Each new migration must be run on both projects. Migration `0006` (ISBN and reading date) must run on both the production and the e2e project before merging, because the new import writes columns that don't exist before it.
+Each new migration must be run on both projects. Migration `0006` (ISBN and reading date) must run on the e2e project **before the pull request is opened** (CI's end-to-end job runs on the pull request against that project), and on production before merging, because the new import writes columns that don't exist before it.
 
 ## Tests
 

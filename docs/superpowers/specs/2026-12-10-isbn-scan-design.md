@@ -241,6 +241,7 @@ Both functions are replaced with `create or replace`, in one transaction, like
 
 ## Deployment
 
-Migration 0006 must be run in the Supabase SQL editor of **both** projects
-(production and e2e) before the merge deploys the code: the new import writes
-columns that don't exist before it.
+Migration 0006 must be run in the Supabase SQL editor of the e2e project
+**before the pull request is opened** (CI's end-to-end job runs on the pull
+request against that project), and of production before the merge deploys the
+code: the new import writes columns that don't exist before it.
