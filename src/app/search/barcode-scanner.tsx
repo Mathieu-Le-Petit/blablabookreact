@@ -55,12 +55,22 @@ export function BarcodeScanner({
   });
 
   useEffect(() => {
+    // Focus goes back where it was (the scan button) when the scanner closes.
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onCloseRef.current();
+      // « Fermer » is the dialog's only control: Tab stays on it.
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        closeRef.current?.focus();
+      }
     }
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previous?.focus();
+    };
   }, []);
 
   useEffect(() => {

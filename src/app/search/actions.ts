@@ -67,12 +67,16 @@ export async function importBookAction(
   // The same edition can be stored under another source (a title search keeps a
   // Google volume, a scan may find an Open Library row): match on the ISBN.
   if (book.isbn) {
-    const { data: owned } = await supabase
+    const { data: owned, error: ownedError } = await supabase
       .from('user_books')
       .select('id, books!inner(isbn)')
       .eq('user_id', user.id)
       .eq('books.isbn', book.isbn)
       .limit(1);
+    // Without the check, a duplicate could slip in: better ask to retry.
+    if (ownedError) {
+      return { error: 'Impossible d’ajouter ce livre à votre bibliothèque.' };
+    }
     if (owned && owned.length > 0) {
       return { error: ALREADY_OWNED };
     }
