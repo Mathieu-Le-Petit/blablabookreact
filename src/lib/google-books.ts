@@ -1,6 +1,6 @@
 import type { BookMetadata } from '@/lib/types';
 import { toSecureCoverUrl } from '@/lib/covers';
-import { toIsbn10 } from '@/lib/isbn';
+import { parseIsbn, toIsbn10 } from '@/lib/isbn';
 
 interface GoogleBooksVolume {
   id: string;
@@ -11,12 +11,25 @@ interface GoogleBooksVolume {
     pageCount?: number;
     language?: string;
     imageLinks?: { thumbnail?: string };
+    industryIdentifiers?: { type: string; identifier: string }[];
   };
-  industryIdentifiers?: { type: string; identifier: string }[];
 }
 
 interface GoogleBooksResponse {
   items?: GoogleBooksVolume[];
+}
+
+// The volume's ISBN-13, from its ISBN_13 identifier or its ISBN_10 converted.
+function volumeIsbn(volume: GoogleBooksVolume): string | null {
+  const identifiers = volume.volumeInfo?.industryIdentifiers ?? [];
+  for (const type of ['ISBN_13', 'ISBN_10']) {
+    for (const identifier of identifiers) {
+      if (identifier.type !== type) continue;
+      const isbn = parseIsbn(identifier.identifier);
+      if (isbn) return isbn;
+    }
+  }
+  return null;
 }
 
 export function mapVolumeToBook(volume: GoogleBooksVolume): BookMetadata {
@@ -24,7 +37,7 @@ export function mapVolumeToBook(volume: GoogleBooksVolume): BookMetadata {
   return {
     googleBooksId: volume.id,
     openLibraryId: null,
-    isbn: null,
+    isbn: volumeIsbn(volume),
     title: info.title ?? 'Sans titre',
     authors: info.authors ?? [],
     coverUrl: toSecureCoverUrl(info.imageLinks?.thumbnail ?? null),
@@ -64,7 +77,7 @@ export async function searchGoogleBooks(query: string): Promise<BookMetadata[]> 
 
 function carriesIsbn(volume: GoogleBooksVolume, isbn13: string): boolean {
   const isbn10 = toIsbn10(isbn13);
-  return (volume.industryIdentifiers ?? []).some(
+  return (volume.volumeInfo?.industryIdentifiers ?? []).some(
     ({ type, identifier }) =>
       (type === 'ISBN_13' && identifier === isbn13) ||
       (type === 'ISBN_10' && isbn10 !== null && identifier === isbn10)
@@ -78,7 +91,7 @@ export async function findGoogleBookByIsbn(isbn13: string): Promise<BookMetadata
   const matched = await fetchVolumes(`isbn:${isbn13}`);
   const volume =
     matched.find((candidate) => carriesIsbn(candidate, isbn13)) ??
-    matched.find((candidate) => !candidate.industryIdentifiers?.length);
+    matched.find((candidate) => !candidate.volumeInfo?.industryIdentifiers?.length);
   if (volume) {
     return { ...mapVolumeToBook(volume), isbn: isbn13 };
   }

@@ -41,6 +41,38 @@ describe('mapVolumeToBook', () => {
     });
   });
 
+  it('fills the isbn from the ISBN_13 identifier', () => {
+    const volume = {
+      id: 'a',
+      volumeInfo: {
+        industryIdentifiers: [
+          { type: 'ISBN_10', identifier: '207036822X' },
+          { type: 'ISBN_13', identifier: '9782070368228' },
+        ],
+      },
+    };
+
+    expect(mapVolumeToBook(volume).isbn).toBe('9782070368228');
+  });
+
+  it('converts a lone ISBN_10 to an ISBN-13', () => {
+    const volume = {
+      id: 'b',
+      volumeInfo: { industryIdentifiers: [{ type: 'ISBN_10', identifier: '207036822X' }] },
+    };
+
+    expect(mapVolumeToBook(volume).isbn).toBe('9782070368228');
+  });
+
+  it('leaves the isbn null when identifiers are not valid ISBNs', () => {
+    const volume = {
+      id: 'c',
+      volumeInfo: { industryIdentifiers: [{ type: 'OTHER', identifier: 'PKEY:123' }] },
+    };
+
+    expect(mapVolumeToBook(volume).isbn).toBeNull();
+  });
+
   it('treats a page count of 0 as unknown, as Google Books uses 0 when it has none', () => {
     const volume = { id: 'zero', volumeInfo: { title: 'Dune', pageCount: 0 } };
 
@@ -69,8 +101,7 @@ describe('findGoogleBookByIsbn', () => {
   const base = 'https://www.googleapis.com/books/v1/volumes';
   const volume = (id: string, identifiers?: { type: string; identifier: string }[]) => ({
     id,
-    volumeInfo: { title: id },
-    ...(identifiers ? { industryIdentifiers: identifiers } : {}),
+    volumeInfo: { title: id, ...(identifiers ? { industryIdentifiers: identifiers } : {}) },
   });
   const reply = (items?: unknown[]) => new Response(JSON.stringify(items ? { items } : {}));
 

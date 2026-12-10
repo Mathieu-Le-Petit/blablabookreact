@@ -14,6 +14,7 @@ import {
 } from '@/app/search/import-options';
 import type { BookMetadata } from '@/lib/types';
 
+const ALREADY_OWNED = 'Ce livre est déjà dans votre bibliothèque.';
 const UNAVAILABLE = 'La recherche est indisponible pour le moment. Réessayez.';
 
 export async function searchBooksAction(
@@ -63,6 +64,20 @@ export async function importBookAction(
     return { error: 'Connectez-vous pour ajouter un livre.' };
   }
 
+  // The same edition can be stored under another source (a title search keeps a
+  // Google volume, a scan may find an Open Library row): match on the ISBN.
+  if (book.isbn) {
+    const { data: owned } = await supabase
+      .from('user_books')
+      .select('id, books!inner(isbn)')
+      .eq('user_id', user.id)
+      .eq('books.isbn', book.isbn)
+      .limit(1);
+    if (owned && owned.length > 0) {
+      return { error: ALREADY_OWNED };
+    }
+  }
+
   const { row, onConflict } = toBookRow(book);
   const { data: bookRow, error: upsertError } = await supabase
     .from('books')
@@ -90,7 +105,7 @@ export async function importBookAction(
 
   if (insertError) {
     if (insertError.code === '23505') {
-      return { error: 'Ce livre est déjà dans votre bibliothèque.' };
+      return { error: ALREADY_OWNED };
     }
     return { error: 'Impossible d’ajouter ce livre à votre bibliothèque.' };
   }
