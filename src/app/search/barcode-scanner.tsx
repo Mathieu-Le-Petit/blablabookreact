@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { firstIsbn } from '@/lib/barcode';
+import { ZXING_WASM_URL } from '@/lib/zxing';
 
 const SCAN_INTERVAL_MS = 200;
 
@@ -9,13 +10,31 @@ type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }
 
 async function createDetector(): Promise<Detector> {
   if ('BarcodeDetector' in window) {
-    const Native = (window as unknown as { BarcodeDetector: new (o: object) => Detector })
-      .BarcodeDetector;
-    return new Native({ formats: ['ean_13'] });
+    const Native = (
+      window as unknown as {
+        BarcodeDetector: (new (o: object) => Detector) & {
+          getSupportedFormats?: () => Promise<string[]>;
+        };
+      }
+    ).BarcodeDetector;
+    // Some builds expose BarcodeDetector without any format: it would never read.
+    const formats = (await Native.getSupportedFormats?.()) ?? [];
+    if (formats.includes('ean_13')) return new Native({ formats: ['ean_13'] });
   }
-  const { BarcodeDetector } = await import('barcode-detector/ponyfill');
+  const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill');
+  await prepareZXingModule({
+    overrides: {
+      locateFile: (path: string, prefix: string) =>
+        path.endsWith('.wasm') ? ZXING_WASM_URL : prefix + path,
+    },
+    fireImmediately: true,
+  });
   return new BarcodeDetector({ formats: ['ean_13'] });
 }
+
+const READER_FAILED =
+  'Le lecteur de code-barres n’a pas pu démarrer. Vous pouvez toujours chercher par titre ou ISBN.';
+const MAX_FAILURES = 20;
 
 export function BarcodeScanner({
   onIsbn,
@@ -82,7 +101,10 @@ export function BarcodeScanner({
         video.srcObject = stream;
         const detector = await createDetector();
         await video.play();
+        // Loads the reader now, so a failure shows instead of a camera that never reads.
+        await detector.detect(video);
 
+        let failures = 0;
         const scan = async () => {
           if (cancelled) return;
           let isbn: string | null = null;
@@ -90,10 +112,18 @@ export function BarcodeScanner({
             if (video.readyState >= 2) {
               isbn = firstIsbn((await detector.detect(video)).map((code) => code.rawValue));
             }
+            failures = 0;
           } catch {
             // A frame that can't be read is skipped; the next one may work.
+            failures += 1;
           }
           if (cancelled) return;
+          if (failures >= MAX_FAILURES) {
+            cancelled = true;
+            stopStream();
+            setError(READER_FAILED);
+            return;
+          }
           if (isbn) {
             cancelled = true;
             navigator.vibrate?.(100);
@@ -107,7 +137,7 @@ export function BarcodeScanner({
       } catch {
         if (cancelled) return;
         stopStream();
-        setError('La caméra n’est pas disponible.');
+        setError(READER_FAILED);
       }
     }
 

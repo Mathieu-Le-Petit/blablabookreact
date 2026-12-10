@@ -43,7 +43,13 @@ export function SearchForm() {
   async function handleIsbn(isbn: string) {
     setScanning(false);
     setScanLookup(true);
-    const { results: found, error: lookupError } = await searchBooksAction(isbn);
+    let found: BookMetadata[] | undefined;
+    let lookupError: string | undefined;
+    try {
+      ({ results: found, error: lookupError } = await searchBooksAction(isbn));
+    } catch {
+      lookupError = 'La recherche est indisponible pour le moment. Réessayez.';
+    }
     setScanLookup(false);
     if (lookupError) {
       setScanError(lookupError);
@@ -109,7 +115,8 @@ export function SearchForm() {
           <button
             type="button"
             onClick={openScanner}
-            className="rounded border border-library px-4 py-2 font-medium text-library hover:bg-library-soft"
+            disabled={scanLookup}
+            className="rounded border border-library px-4 py-2 font-medium text-library hover:bg-library-soft disabled:opacity-60"
           >
             Scanner un code-barres
           </button>

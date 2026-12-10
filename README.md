@@ -47,7 +47,7 @@ _Screenshots taken with sample data._
 - **Reads** happen in Server Components, which query Supabase directly on the server.
 - **Writes** all go through Server Actions, which validate their input, write to Supabase and revalidate the affected page. There is no separate `/api` layer: no other client (mobile app, public API) needs one.
 - **Sessions** are refreshed in `middleware.ts`, which also redirects signed-out visitors away from `/library`, `/search`, `/books/*` and `/stats`.
-- **Google Books** is only called from the server, so the API key never reaches the browser.
+- **Google Books and Open Library** are only called from the server, so the API key never reaches the browser. The barcode reader's WebAssembly (`public/zxing`, a copy of the file shipped by `zxing-wasm`, checked by a test) is served from the site itself: scanning makes no third-party request from the browser.
 - **Security** relies on Row Level Security policies in Postgres (`supabase/migrations`): a user can only read and change their own `user_books` rows, and only read their own `reading_events`, whatever the application code does.
 - **Reading statistics** come from the database: a trigger dates each book when it moves to « En cours » or « Lu », and another records every change in pages read in `reading_events`, so pages per month count what was actually read and when. Readers can only read that history; only the trigger writes it.
 - **Keep-alive**: Supabase pauses free projects after 7 days without database activity, so a daily Cloudflare cron (`worker.ts`) calls a trivial `keep_alive()` SQL function.
@@ -144,7 +144,7 @@ Each new migration must be run on both projects. Migration `0006` (ISBN and read
 ## Tests
 
 ```bash
-npm test          # unit tests (validation, shelf grouping, progress, Google Books mapping, featured books, statistics), and the migrations run on PGlite
+npm test          # unit tests (validation, shelf grouping, progress, ISBN parsing, Google Books and Open Library mapping, featured books, statistics), and the migrations run on PGlite
 npm run test:e2e  # end-to-end: the visitor home page; sign up, search, add a book, rate it, finish it and see it in the statistics, remove it
 npm run lint
 ```
