@@ -1,5 +1,6 @@
 'use client';
 
+import { bookKey } from '@/lib/book-key';
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { searchBooksAction, importBookAction } from './actions';
@@ -35,15 +36,15 @@ export function SearchForm() {
   }
 
   function handleAdd(book: BookMetadata) {
-    setAddingId(book.googleBooksId);
+    setAddingId(bookKey(book));
     startAdd(async () => {
       const { error: addError } = await importBookAction(book);
       setAddingId(null);
       if (addError) {
-        setAddErrors((prev) => ({ ...prev, [book.googleBooksId]: addError }));
+        setAddErrors((prev) => ({ ...prev, [bookKey(book)]: addError }));
         return;
       }
-      setAddedIds((prev) => new Set(prev).add(book.googleBooksId));
+      setAddedIds((prev) => new Set(prev).add(bookKey(book)));
     });
   }
 
@@ -91,10 +92,10 @@ export function SearchForm() {
 
       <ul className="divide-y divide-line">
         {results.map((book) => {
-          const isAdded = addedIds.has(book.googleBooksId);
-          const addError = addErrors[book.googleBooksId];
+          const isAdded = addedIds.has(bookKey(book));
+          const addError = addErrors[bookKey(book)];
           return (
-            <li key={book.googleBooksId} className="flex gap-5 py-5">
+            <li key={bookKey(book)} className="flex gap-5 py-5">
               <BookCover
                 title={book.title}
                 authors={book.authors}
@@ -118,10 +119,10 @@ export function SearchForm() {
                     <button
                       type="button"
                       onClick={() => handleAdd(book)}
-                      disabled={addingId === book.googleBooksId}
+                      disabled={addingId === bookKey(book)}
                       className="rounded border border-library px-3 py-1.5 text-sm font-medium text-library hover:bg-library-soft disabled:opacity-60"
                     >
-                      {addingId === book.googleBooksId ? 'Ajout…' : 'Ajouter à « À lire »'}
+                      {addingId === bookKey(book) ? 'Ajout…' : 'Ajouter à « À lire »'}
                     </button>
                   )}
                   {addError && (

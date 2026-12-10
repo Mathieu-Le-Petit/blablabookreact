@@ -34,7 +34,9 @@ export default async function LibraryPage() {
     updated_at: string;
     book: {
       id: string;
-      google_books_id: string;
+      google_books_id: string | null;
+      open_library_id: string | null;
+      isbn: string | null;
       title: string;
       authors: string[];
       cover_url: string | null;
@@ -47,7 +49,7 @@ export default async function LibraryPage() {
     .from('user_books')
     .select(
       `id, user_id, book_id, shelf, rating, review, progress_pages, progress_percent, started_at, finished_at, created_at, updated_at,
-       book:books ( id, google_books_id, title, authors, cover_url, description, page_count )`
+       book:books ( id, google_books_id, open_library_id, isbn, title, authors, cover_url, description, page_count )`
     )
     .eq('user_id', user.id)
     .order('updated_at', { ascending: false })
@@ -73,6 +75,8 @@ export default async function LibraryPage() {
     book: {
       id: row.book.id,
       googleBooksId: row.book.google_books_id,
+      openLibraryId: row.book.open_library_id,
+      isbn: row.book.isbn,
       title: row.book.title,
       authors: row.book.authors,
       coverUrl: row.book.cover_url,

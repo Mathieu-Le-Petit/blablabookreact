@@ -21,6 +21,8 @@ export function mapVolumeToBook(volume: GoogleBooksVolume): BookMetadata {
   const info = volume.volumeInfo ?? {};
   return {
     googleBooksId: volume.id,
+    openLibraryId: null,
+    isbn: null,
     title: info.title ?? 'Sans titre',
     authors: info.authors ?? [],
     coverUrl: toSecureCoverUrl(info.imageLinks?.thumbnail ?? null),

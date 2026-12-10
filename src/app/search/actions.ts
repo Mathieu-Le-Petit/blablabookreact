@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { searchGoogleBooks } from '@/lib/google-books';
+import { toBookRow } from '@/app/search/book-row';
 import type { BookMetadata } from '@/lib/types';
 
 export async function searchBooksAction(
@@ -33,19 +34,10 @@ export async function importBookAction(
     return { error: 'Connectez-vous pour ajouter un livre.' };
   }
 
+  const { row, onConflict } = toBookRow(book);
   const { data: bookRow, error: upsertError } = await supabase
     .from('books')
-    .upsert(
-      {
-        google_books_id: book.googleBooksId,
-        title: book.title,
-        authors: book.authors,
-        cover_url: book.coverUrl,
-        description: book.description,
-        page_count: book.pageCount,
-      },
-      { onConflict: 'google_books_id' }
-    )
+    .upsert(row, { onConflict })
     .select('id')
     .single();
 

@@ -16,6 +16,8 @@ describe('mapVolumeToBook', () => {
 
     expect(mapVolumeToBook(volume)).toEqual({
       googleBooksId: 'abc123',
+      openLibraryId: null,
+      isbn: null,
       title: 'Dune',
       authors: ['Frank Herbert'],
       coverUrl: 'https://example.com/dune.jpg',
@@ -29,6 +31,8 @@ describe('mapVolumeToBook', () => {
 
     expect(mapVolumeToBook(volume)).toEqual({
       googleBooksId: 'xyz789',
+      openLibraryId: null,
+      isbn: null,
       title: 'Sans titre',
       authors: [],
       coverUrl: null,
