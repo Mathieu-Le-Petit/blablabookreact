@@ -12,6 +12,7 @@ import { inputClassName } from '@/components/form-field';
 export function SearchForm() {
   const [query, setQuery] = useState('');
   const [searchedFor, setSearchedFor] = useState<string | null>(null);
+  const [searchedIsbn, setSearchedIsbn] = useState<string | null>(null);
   const [results, setResults] = useState<BookMetadata[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [addErrors, setAddErrors] = useState<Record<string, string>>({});
@@ -24,8 +25,9 @@ export function SearchForm() {
     e.preventDefault();
     setError(null);
     startSearch(async () => {
-      const { results: found, error: searchError } = await searchBooksAction(query);
+      const { results: found, isbn, error: searchError } = await searchBooksAction(query);
       setSearchedFor(query.trim() || null);
+      setSearchedIsbn(isbn ?? null);
       if (searchError) {
         setError(searchError);
         setResults([]);
@@ -52,14 +54,14 @@ export function SearchForm() {
     <div>
       <form onSubmit={handleSearch} role="search" className="mb-8 flex gap-2">
         <label htmlFor="search-query" className="sr-only">
-          Rechercher par titre ou auteur
+          Titre, auteur ou ISBN
         </label>
         <input
           id="search-query"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Titre ou auteur"
+          placeholder="Titre, auteur ou ISBN"
           className={`${inputClassName} flex-1 text-lg`}
         />
         <button
@@ -80,7 +82,9 @@ export function SearchForm() {
         )}
         {!isSearching && !error && searchedFor && results.length === 0 && (
           <p className="text-muted">
-            Aucun livre trouvé pour « {searchedFor} ». Essayez un autre titre ou le nom de l’auteur.
+            {searchedIsbn
+              ? `Aucun livre trouvé pour l’ISBN ${searchedIsbn}.`
+              : `Aucun livre trouvé pour «\u00A0${searchedFor}\u00A0». Essayez un autre titre ou le nom de l’auteur.`}
           </p>
         )}
         {!isSearching && results.length > 0 && (

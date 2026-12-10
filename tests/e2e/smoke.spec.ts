@@ -16,12 +16,18 @@ test('sign up, add a book, and rate it', async ({ page }) => {
   await expect(page).toHaveURL(/\/library/);
 
   await page.getByRole('link', { name: 'Rechercher des livres', exact: true }).click();
-  await page.getByLabel('Rechercher par titre ou auteur').fill('Dune');
+  await page.getByLabel('Titre, auteur ou ISBN').fill('Dune');
   await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
 
   await expect(page.getByText('Dune', { exact: false }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Ajouter à «\u00A0À lire\u00A0»' }).first().click();
   await expect(page.getByText('Ajouté', { exact: true }).first()).toBeVisible();
+
+  // A typed ISBN finds exactly one book.
+  await page.getByLabel('Titre, auteur ou ISBN').fill('978-2-07-061275-8');
+  await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('main').getByRole('listitem')).toContainText(/Petit Prince/i);
 
   await page.goto('/library');
   await page.getByText('Dune', { exact: false }).first().click();
