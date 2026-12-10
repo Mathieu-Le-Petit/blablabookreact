@@ -76,6 +76,16 @@ describe('findOpenLibraryBookByIsbn', () => {
     expect(await findOpenLibraryBookByIsbn(isbn)).toBeNull();
   });
 
+  it('returns null for an edition without an id, as it could not be stored', async () => {
+    const noId = { title: 'X', identifiers: {} };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ [`ISBN:${isbn}`]: noId })))
+    );
+
+    expect(await findOpenLibraryBookByIsbn(isbn)).toBeNull();
+  });
+
   it('throws on an HTTP error', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 500 })));
 

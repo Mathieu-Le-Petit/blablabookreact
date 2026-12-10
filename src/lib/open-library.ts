@@ -39,5 +39,8 @@ export async function findOpenLibraryBookByIsbn(isbn13: string): Promise<BookMet
 
   const data: Record<string, unknown> = await response.json();
   const edition = data[`ISBN:${isbn13}`];
-  return edition ? mapOpenLibraryEdition(edition, isbn13) : null;
+  if (!edition) return null;
+  const book = mapOpenLibraryEdition(edition, isbn13);
+  // Without an Open Library id the book could not be stored: count it as not found.
+  return book.openLibraryId ? book : null;
 }
