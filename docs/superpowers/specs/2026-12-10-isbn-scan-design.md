@@ -16,7 +16,11 @@ search sends the text as is to Google Books, and tests on 2026-12-10 showed
 | 9782070612758 (Le Petit Prince) | wrong book only | found | found |
 | 9780141036144 (1984, Penguin) | 1st of 41 | found | found |
 | 978-2-07-036822-8 (hyphens) | nothing | nothing | — |
-| 2070368223 (ISBN-10) | nothing | — | nothing |
+| 2070368223 (meant as 1984's ISBN-10) | nothing | — | nothing |
+
+(The ISBN-10 row was a typo: 1984's ISBN-10 is 207036822X, so that row says
+nothing about the sources; ISBN-10s are converted to ISBN-13 before any lookup
+anyway.)
 
 So this work has two parts, built in this order:
 
