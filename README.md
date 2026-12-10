@@ -24,7 +24,8 @@ _Screenshots taken with sample data._
 
 - A home page for visitors: what the site does (on phones, its three features sit in a row you swipe), and four well-known books picked at random on every visit from a hand-curated list
 - Sign up and log in with email and password
-- Search Google Books and add a result to your « À lire » (want to read) shelf
+- Search Google Books and add a result to your « À lire » (want to read) shelf. An ISBN typed in the search finds its book, through Google Books then Open Library
+- Scan a book's barcode with your phone's camera, then pick its shelf (and, for « Lu », the date you read it, or « Je ne sais plus »)
 - Library grouped by shelf, with reading progress and ratings shown under each cover
 - Book page: move the book to another shelf, rate it from 1 to 5, track progress in pages or percent, write a review, or remove it from your library (after a confirmation)
 - Reading statistics: books read, books and pages read this year, pages read per month over the last twelve months and books read per year, as charts with their data table
@@ -37,7 +38,7 @@ _Screenshots taken with sample data._
 | Framework | Next.js 15 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS 4 |
 | Data and auth | Supabase (Postgres + Auth) via `@supabase/ssr` |
-| External API | Google Books API |
+| External APIs | Google Books API, Open Library API (fallback for ISBN lookups) |
 | Tests | Vitest (unit, and the SQL migrations on PGlite), Playwright (end-to-end, in CI) |
 | Hosting | Cloudflare Workers (free plan) via `@opennextjs/cloudflare` |
 
@@ -83,7 +84,7 @@ Requirements: Node.js 22.12 or later, npm 11 (the npm 10 bundled with Node 22 re
    npm install
    ```
 
-2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0005`). They create the tables, the Row Level Security policies, the API privileges, the keep-alive function and the reading-statistics triggers. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
+2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0006`). They create the tables, the Row Level Security policies, the API privileges, the keep-alive function and the reading-statistics triggers. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
 
 3. Create `.env.local` at the root of the project:
 
@@ -138,7 +139,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit test
 
 The end-to-end tests sign up a new user on every run, so they use a Supabase project of their own, never the production one. To set it up: create a second free project, run the migrations in `supabase/migrations` in its SQL editor, and turn off "Confirm email" as for production. A daily workflow (`.github/workflows/keep-alive-e2e-db.yml`) keeps it from being paused; GitHub stops scheduled workflows after 60 days without a commit, so after a long pause, run it once by hand from the Actions tab, or restore the project in Supabase.
 
-Each new migration must be run on both projects.
+Each new migration must be run on both projects. Migration `0006` (ISBN and reading date) must run on both the production and the e2e project before merging, because the new import writes columns that don't exist before it.
 
 ## Tests
 

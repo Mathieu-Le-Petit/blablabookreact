@@ -1,13 +1,15 @@
 'use client';
 
 import { bookKey } from '@/lib/book-key';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { searchBooksAction, importBookAction } from './actions';
 import type { BookMetadata } from '@/lib/types';
 import { formatResultCount } from '@/lib/result-count';
 import { BookCover } from '@/components/book-cover';
 import { inputClassName } from '@/components/form-field';
+import { BarcodeScanner } from './barcode-scanner';
+import { ScannedBookCard } from './scanned-book-card';
 
 export function SearchForm() {
   const [query, setQuery] = useState('');
@@ -20,6 +22,38 @@ export function SearchForm() {
   const [addingId, setAddingId] = useState<string | null>(null);
   const [isSearching, startSearch] = useTransition();
   const [, startAdd] = useTransition();
+  const [canScan, setCanScan] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanLookup, setScanLookup] = useState(false);
+  const [scanned, setScanned] = useState<BookMetadata | null>(null);
+  const [scanMissing, setScanMissing] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCanScan(Boolean(navigator.mediaDevices?.getUserMedia));
+  }, []);
+
+  function openScanner() {
+    setScanned(null);
+    setScanMissing(null);
+    setScanError(null);
+    setScanning(true);
+  }
+
+  async function handleIsbn(isbn: string) {
+    setScanning(false);
+    setScanLookup(true);
+    const { results: found, error: lookupError } = await searchBooksAction(isbn);
+    setScanLookup(false);
+    if (lookupError) {
+      setScanError(lookupError);
+    } else if (found && found.length > 0) {
+      setScanned(found[0]);
+    } else {
+      setScanMissing(isbn);
+      setQuery(isbn);
+    }
+  }
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -71,7 +105,46 @@ export function SearchForm() {
         >
           Rechercher
         </button>
+        {canScan && (
+          <button
+            type="button"
+            onClick={openScanner}
+            className="rounded border border-library px-4 py-2 font-medium text-library hover:bg-library-soft"
+          >
+            Scanner un code-barres
+          </button>
+        )}
       </form>
+
+      {scanning && <BarcodeScanner onIsbn={handleIsbn} onClose={() => setScanning(false)} />}
+
+      <div aria-live="polite">
+        {scanLookup && <p className="mb-4 text-muted">Recherche du livre…</p>}
+      </div>
+      {scanError && (
+        <div role="alert" className="mb-8 text-danger">
+          <p>{scanError}</p>
+          <button type="button" onClick={openScanner} className="mt-1 text-library underline underline-offset-2">
+            Scanner le suivant
+          </button>
+        </div>
+      )}
+      {scanMissing && (
+        <div role="status" className="mb-8">
+          <p className="text-muted">Aucun livre trouvé pour l’ISBN {scanMissing}.</p>
+          <button type="button" onClick={openScanner} className="mt-1 text-library underline underline-offset-2">
+            Scanner le suivant
+          </button>
+        </div>
+      )}
+      {scanned && (
+        <ScannedBookCard
+          key={bookKey(scanned)}
+          book={scanned}
+          onScanNext={openScanner}
+          onCancel={() => setScanned(null)}
+        />
+      )}
 
       <div aria-live="polite">
         {isSearching && <p className="text-muted">Recherche…</p>}
