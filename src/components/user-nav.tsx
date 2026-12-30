@@ -13,6 +13,7 @@ import { MainNav } from './main-nav';
 export function UserNav() {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
   // Close on any route change, the back button included.
@@ -23,17 +24,37 @@ export function UserNav() {
     setOpen(false);
   }
 
+  // While open: Escape closes it, and so does a click outside the button and
+  // the panel (the logo included). Focus goes back to the button only if it
+  // was in the menu or nowhere; focus elsewhere on the page stays put.
   useEffect(() => {
     if (!open) return;
+    const isInMenu = (node: Node | null) =>
+      !!node && (!!buttonRef.current?.contains(node) || !!panelRef.current?.contains(node));
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
+      if (event.key !== 'Escape') return;
+      const active = document.activeElement;
+      setOpen(false);
+      if (!active || active === document.body || isInMenu(active)) buttonRef.current?.focus();
+    }
+    function onClick(event: MouseEvent) {
+      if (!isInMenu(event.target as Node)) setOpen(false);
     }
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('click', onClick);
+    };
   }, [open]);
+
+  // A link in the menu closes it. The link then disappears with the panel,
+  // so focus moves to the button instead of falling back to the page.
+  function closeAfterLink() {
+    if (!open) return;
+    setOpen(false);
+    buttonRef.current?.focus();
+  }
 
   return (
     <>
@@ -49,10 +70,11 @@ export function UserNav() {
         <span aria-hidden="true">{open ? '✕' : '☰'}</span>
       </button>
       <div
+        ref={panelRef}
         id={panelId}
         className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-3 pb-2 sm:contents`}
       >
-        <MainNav onNavigate={() => setOpen(false)} />
+        <MainNav onNavigate={closeAfterLink} />
         <form
           action={signOutAction}
           className="border-t border-white/20 pt-3 sm:ml-auto sm:border-0 sm:pt-0"

@@ -14,6 +14,8 @@ test('sign up, add a book, and rate it', async ({ page }) => {
   // but no session is created, middleware bounces /library -> /login, and
   // this assertion fails with the page still on /signup.
   await expect(page).toHaveURL(/\/library/);
+  // On a desktop screen the navigation is inline: no menu button.
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
 
   await page.getByRole('link', { name: 'Rechercher des livres', exact: true }).click();
   await page.getByLabel('Titre, auteur ou ISBN').fill('Dune');
