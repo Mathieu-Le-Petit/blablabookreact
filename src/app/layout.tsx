@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Literata, Source_Sans_3 } from 'next/font/google';
+import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import './globals.css';
 
@@ -27,7 +28,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={`${literata.variable} ${sourceSans.variable}`}>
-      <body className="min-h-screen antialiased">
+      <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded focus:bg-white focus:px-3 focus:py-2"
@@ -35,7 +36,10 @@ export default function RootLayout({
           Aller au contenu
         </a>
         <SiteHeader />
-        <div id="content">{children}</div>
+        <div id="content" className="flex-1">
+          {children}
+        </div>
+        <SiteFooter />
       </body>
     </html>
   );
