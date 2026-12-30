@@ -7,6 +7,7 @@ const LINKS = [
   { href: '/library', label: 'Ma bibliothèque' },
   { href: '/search', label: 'Rechercher des livres' },
   { href: '/stats', label: 'Mes statistiques' },
+  { href: '/account', label: 'Mon compte' },
 ];
 
 export function MainNav({ onNavigate }: { onNavigate?: () => void }) {

@@ -11,7 +11,11 @@ import { createClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 
-export default async function HomePage() {
+interface Props {
+  searchParams: Promise<{ compte?: string }>;
+}
+
+export default async function HomePage({ searchParams }: Props) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -20,10 +24,16 @@ export default async function HomePage() {
     redirect('/library');
   }
 
+  const accountDeleted = (await searchParams).compte === 'supprime';
   const books = pickRandomBooks(FEATURED_BOOKS, 4);
 
   return (
     <main>
+      {accountDeleted && (
+        <p role="status" className="bg-library-soft px-5 py-3 text-center font-medium">
+          Votre compte et vos données ont été supprimés.
+        </p>
+      )}
       <div className="relative h-56 overflow-hidden bg-library-dark sm:h-80">
         {/* Images are not optimized on the free Cloudflare plan, so the two
             sizes are listed here: phones get the 960 px copy. The banner is

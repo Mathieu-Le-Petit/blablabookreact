@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import {
   ContactLink,
   LegalPage,
@@ -78,7 +79,11 @@ export default function PrivacyPage() {
       <LegalSection title="Durée de conservation">
         <p>
           Votre compte et votre bibliothèque sont conservés jusqu’à la suppression de votre compte,
-          que vous pouvez demander à tout moment. Un livre retiré de votre bibliothèque est effacé
+          que vous pouvez effectuer à tout moment depuis la page{' '}
+          <Link href="/account" className={legalLinkClassName}>
+            Mon compte
+          </Link>
+          . Un livre retiré de votre bibliothèque est effacé
           avec sa note, son avis et son historique. Les journaux techniques suivent les durées
           fixées par nos prestataires.
         </p>
