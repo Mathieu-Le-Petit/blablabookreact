@@ -25,4 +25,36 @@ test('on a phone, the signed-in navigation sits behind a menu button', async ({ 
   await expect(page).toHaveURL(/\/stats/);
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('link', { name: 'Mes statistiques' })).toBeHidden();
+
+  // A second tap on the button closes it.
+  await menu.click();
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+
+  // The current page's link closes the menu and leaves focus on the button.
+  await menu.click();
+  await page.getByRole('link', { name: 'Mes statistiques' }).click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+
+  // So does a tap anywhere outside it, the logo included.
+  await page.goto('/library');
+  await menu.click();
+  await page.getByRole('link', { name: 'BlaBlaBook' }).click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+
+  // Escape while focus is elsewhere on the page closes the menu without
+  // taking that focus away.
+  await page.goto('/search');
+  await menu.click();
+  const searchField = page.getByLabel('Titre, auteur ou ISBN');
+  await searchField.focus();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(searchField).toBeFocused();
+
+  // Signing out from the menu works.
+  await menu.click();
+  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await expect(page).toHaveURL(/\/login/);
 });
