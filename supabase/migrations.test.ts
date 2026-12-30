@@ -44,6 +44,8 @@ beforeAll(async () => {
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create function auth.role() returns text language sql stable
       as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), 'anon') $$;
+    create function auth.jwt() returns jsonb language sql stable
+      as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
     grant usage on schema auth to anon, authenticated;
     grant execute on all functions in schema auth to anon, authenticated;
   `);
@@ -262,13 +264,21 @@ describe('0006 ISBN books and reading dates', () => {
 });
 
 // Last: it deletes the first user, whose books the tests above rely on.
-describe('0007 delete own account', () => {
-  async function deleteAs(role: 'anon' | 'authenticated', userId: string) {
-    await db.exec(`set request.jwt.claim.sub = '${userId}'; set role ${role};`);
+describe('0007 and 0008 delete own account', () => {
+  const passwordGiven = (secondsAgo: number) => ({
+    amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) - secondsAgo }],
+  });
+
+  async function deleteAs(role: 'anon' | 'authenticated', userId: string, claims: object = passwordGiven(5)) {
+    await db.exec(`
+      set request.jwt.claim.sub = '${userId}';
+      set request.jwt.claims = '${JSON.stringify(claims)}';
+      set role ${role};
+    `);
     try {
       await db.exec('select public.delete_own_account()');
     } finally {
-      await db.exec(`reset role; set request.jwt.claim.sub = '';`);
+      await db.exec(`reset role; set request.jwt.claim.sub = ''; set request.jwt.claims = '';`);
     }
   }
   const userIds = async () =>
@@ -283,6 +293,14 @@ describe('0007 delete own account', () => {
   it('refuses the demo account, even with another e-mail', async () => {
     await db.exec(`update auth.users set email = 'other@example.com' where id = '${DEMO}'`);
     await expect(deleteAs('authenticated', DEMO)).rejects.toThrow('demo_account');
+    expect(await userIds()).toEqual([U1, U2, DEMO]);
+  });
+
+  it('refuses a session whose password was not given recently', async () => {
+    const otherMethod = { amr: [{ ...passwordGiven(5).amr[0], method: 'otp' }] };
+    for (const claims of [{}, otherMethod, passwordGiven(600)]) {
+      await expect(deleteAs('authenticated', U1, claims)).rejects.toThrow('reauthentication_required');
+    }
     expect(await userIds()).toEqual([U1, U2, DEMO]);
   });
 

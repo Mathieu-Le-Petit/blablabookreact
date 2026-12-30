@@ -51,7 +51,7 @@ _Screenshots taken with sample data._
 - **Google Books and Open Library** are only called from the server, so the API key never reaches the browser. The barcode reader's WebAssembly (`public/zxing`, a copy of the file shipped by `zxing-wasm`, checked by a test) is served from the site itself: scanning makes no third-party request from the browser.
 - **Security** relies on Row Level Security policies in Postgres (`supabase/migrations`): a user can only read and change their own `user_books` rows, and only read their own `reading_events`, whatever the application code does.
 - **Reading statistics** come from the database: a trigger dates each book when it moves to « En cours » or « Lu », and another records every change in pages read in `reading_events`, so pages per month count what was actually read and when. Readers can only read that history; only the trigger writes it.
-- **Account deletion** goes through a SQL function, `delete_own_account()`, that can only delete its caller, so the app never holds Supabase's service role key. It refuses the demo account.
+- **Account deletion** goes through a SQL function, `delete_own_account()`, that can only delete its caller, and only if they gave their password in the last 5 minutes, so the app never holds Supabase's service role key. It refuses the demo account.
 - **Keep-alive**: Supabase pauses free projects after 7 days without database activity, so a daily Cloudflare cron (`worker.ts`) calls a trivial `keep_alive()` SQL function.
 
 Data model:
@@ -86,7 +86,7 @@ Requirements: Node.js 22.12 or later, npm 11 (the npm 10 bundled with Node 22 re
    npm install
    ```
 
-2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0007`). They create the tables, the Row Level Security policies, the API privileges, the keep-alive function, the reading-statistics triggers and the account deletion function. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
+2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0008`). They create the tables, the Row Level Security policies, the API privileges, the keep-alive function, the reading-statistics triggers and the account deletion function. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
 
 3. Create `.env.local` at the root of the project:
 

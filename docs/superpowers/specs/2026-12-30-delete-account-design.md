@@ -36,17 +36,21 @@ then does it by hand in Supabase. They should be able to do it themselves.
   they could change their e-mail to get around a check on it.
 - **Server Action** `deleteAccountAction`: checks the password with
   `signInWithPassword`, calls the function, signs out, redirects to
-  `/?compte=supprime`. The password guards against a slip or an unattended
-  screen; the function itself only needs a valid session.
+  `/?compte=supprime`. Signing in again gives the session a
+  fresh password timestamp.
+- **Recent password** (`0008_delete_account_recent_password.sql`): the function
+  itself refuses a session whose password was given over 5 minutes ago, so a
+  stolen session can't skip the check by calling it directly.
 - **Client component**: same two states as `RemoveBookButton`. Focus goes to
   the password field, where Enter on an empty field does nothing.
 
 ## Rollout
 
-Run `0007` on the e2e project before opening the pull request, and on
+Run `0007` and `0008` on the e2e project before opening the pull request, and on
 production before merging.
 
 ## Tests
 
-- PGlite: own data deleted, other users untouched, demo and anonymous refused.
+- PGlite: own data deleted, other users untouched, demo, anonymous
+  and sessions without a recent password refused.
 - End-to-end: cancel, wrong password, then deletion and a refused login.
