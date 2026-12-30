@@ -9,12 +9,12 @@ const LINKS = [
   { href: '/stats', label: 'Mes statistiques' },
 ];
 
-export function MainNav() {
+export function MainNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
     <nav aria-label="Navigation principale">
-      <ul className="flex flex-wrap gap-x-6 gap-y-1">
+      <ul className="flex flex-col gap-y-3 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-1">
         {LINKS.map(({ href, label }) => {
           const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
           return (
@@ -22,6 +22,7 @@ export function MainNav() {
               <Link
                 href={href}
                 aria-current={isCurrent ? 'page' : undefined}
+                onClick={onNavigate}
                 className={`border-b-2 pb-0.5 ${
                   isCurrent
                     ? 'border-white text-white'

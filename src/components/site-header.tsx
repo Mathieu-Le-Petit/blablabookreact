@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { signOutAction } from '@/app/auth-actions';
-import { MainNav } from './main-nav';
+import { UserNav } from './user-nav';
 
 export async function SiteHeader() {
   const supabase = await createClient();
@@ -31,19 +30,7 @@ export async function SiteHeader() {
             </Link>
           </nav>
         )}
-        {user && (
-          <>
-            <MainNav />
-            <form action={signOutAction} className="ml-auto">
-              <button
-                type="submit"
-                className="rounded px-2 py-1 text-white/80 hover:text-white hover:underline"
-              >
-                Se déconnecter
-              </button>
-            </form>
-          </>
-        )}
+        {user && <UserNav />}
       </div>
     </header>
   );
