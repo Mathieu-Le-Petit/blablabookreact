@@ -15,7 +15,7 @@ export function MainNav({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav aria-label="Navigation principale">
-      <ul className="flex flex-col gap-y-3 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-1">
+      <ul className="flex flex-col gap-y-3 lg:flex-row lg:flex-wrap lg:gap-x-6 lg:gap-y-1">
         {LINKS.map(({ href, label }) => {
           const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
           return (

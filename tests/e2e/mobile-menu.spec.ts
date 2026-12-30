@@ -53,6 +53,18 @@ test('on a phone, the signed-in navigation sits behind a menu button', async ({ 
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(searchField).toBeFocused();
 
+  // The header stays on one line at every width: menu button on tablets, links
+  // side by side from 1024 px.
+  const header = page.getByRole('banner');
+  const statsLink = page.getByRole('link', { name: 'Mes statistiques' });
+  for (const width of [640, 768, 1023, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(menu).toBeVisible({ visible: width < 1024 });
+    await expect(statsLink).toBeVisible({ visible: width >= 1024 });
+    expect((await header.boundingBox())!.height).toBeLessThan(90);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+
   // Signing out from the menu works.
   await menu.click();
   await page.getByRole('button', { name: 'Se déconnecter' }).click();
