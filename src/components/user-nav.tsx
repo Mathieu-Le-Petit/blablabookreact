@@ -8,6 +8,8 @@ import { MainNav } from './main-nav';
 // The signed-in navigation. On a phone (below `sm`) it sits behind a menu
 // button; from `sm` up it shows inline, as it always has. One copy of the
 // links in the page, so tests and screen readers never meet them twice.
+// From `sm` up the panel is `display: contents`: the nav and the form are
+// the header's own flex items again and wrap exactly as before.
 export function UserNav() {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -48,7 +50,7 @@ export function UserNav() {
       </button>
       <div
         id={panelId}
-        className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-3 pb-2 sm:flex sm:w-auto sm:flex-1 sm:flex-row sm:items-center sm:gap-8 sm:pb-0`}
+        className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-3 pb-2 sm:contents`}
       >
         <MainNav onNavigate={() => setOpen(false)} />
         <form
@@ -57,7 +59,7 @@ export function UserNav() {
         >
           <button
             type="submit"
-            className="rounded py-1 text-white/80 hover:text-white hover:underline sm:px-2"
+            className="whitespace-nowrap rounded py-1 text-white/80 hover:text-white hover:underline sm:px-2"
           >
             Se déconnecter
           </button>
