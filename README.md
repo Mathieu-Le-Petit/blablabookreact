@@ -29,6 +29,7 @@ _Screenshots taken with sample data._
 - Library grouped by shelf, with reading progress and ratings shown under each cover
 - Book page: move the book to another shelf, rate it from 1 to 5, track progress in pages or percent, write a review, or remove it from your library (after a confirmation)
 - Reading statistics: books read, books and pages read this year, pages read per month over the last twelve months and books read per year, as charts with their data table. A book in « Lu » whose reading date is « Je ne sais plus » counts in « Livres lus » only, not in a year or a month
+- Account page, where users can delete their account and all their data (password required)
 - Each user only ever sees their own data, enforced in the database with Row Level Security
 
 ## Stack
@@ -46,10 +47,11 @@ _Screenshots taken with sample data._
 
 - **Reads** happen in Server Components, which query Supabase directly on the server.
 - **Writes** all go through Server Actions, which validate their input, write to Supabase and revalidate the affected page. There is no separate `/api` layer: no other client (mobile app, public API) needs one.
-- **Sessions** are refreshed in `middleware.ts`, which also redirects signed-out visitors away from `/library`, `/search`, `/books/*` and `/stats`.
+- **Sessions** are refreshed in `middleware.ts`, which also redirects signed-out visitors away from `/library`, `/search`, `/books/*`, `/stats` and `/account`.
 - **Google Books and Open Library** are only called from the server, so the API key never reaches the browser. The barcode reader's WebAssembly (`public/zxing`, a copy of the file shipped by `zxing-wasm`, checked by a test) is served from the site itself: scanning makes no third-party request from the browser.
 - **Security** relies on Row Level Security policies in Postgres (`supabase/migrations`): a user can only read and change their own `user_books` rows, and only read their own `reading_events`, whatever the application code does.
 - **Reading statistics** come from the database: a trigger dates each book when it moves to « En cours » or « Lu », and another records every change in pages read in `reading_events`, so pages per month count what was actually read and when. Readers can only read that history; only the trigger writes it.
+- **Account deletion** goes through a SQL function, `delete_own_account()`, that can only delete its caller, so the app never holds Supabase's service role key. It refuses the demo account.
 - **Keep-alive**: Supabase pauses free projects after 7 days without database activity, so a daily Cloudflare cron (`worker.ts`) calls a trivial `keep_alive()` SQL function.
 
 Data model:
@@ -84,7 +86,7 @@ Requirements: Node.js 22.12 or later, npm 11 (the npm 10 bundled with Node 22 re
    npm install
    ```
 
-2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0006`). They create the tables, the Row Level Security policies, the API privileges, the keep-alive function and the reading-statistics triggers. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
+2. Create the database: in the Supabase SQL editor, run the files in `supabase/migrations` in order (`0001` to `0007`). They create the tables, the Row Level Security policies, the API privileges, the keep-alive function, the reading-statistics triggers and the account deletion function. In Authentication settings, turn off "Confirm email" so new accounts can log in straight away.
 
 3. Create `.env.local` at the root of the project:
 
@@ -139,7 +141,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, type checks and unit test
 
 The end-to-end tests sign up a new user on every run, so they use a Supabase project of their own, never the production one. To set it up: create a second free project, run the migrations in `supabase/migrations` in its SQL editor, and turn off "Confirm email" as for production. A daily workflow (`.github/workflows/keep-alive-e2e-db.yml`) keeps it from being paused; GitHub stops scheduled workflows after 60 days without a commit, so after a long pause, run it once by hand from the Actions tab, or restore the project in Supabase.
 
-Each new migration must be run on both projects. Migration `0006` (ISBN and reading date) must run on the e2e project **before the pull request is opened** (CI's end-to-end job runs on the pull request against that project), and on production before merging, because the new import writes columns that don't exist before it.
+Each new migration must be run on both projects. Run it on the e2e project **before the pull request is opened** (CI's end-to-end job runs on the pull request against that project), and on production before merging, because the new code relies on it.
 
 ## Tests
 

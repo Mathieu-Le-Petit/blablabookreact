@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const MIGRATIONS = path.join(__dirname, 'migrations');
 const U1 = '11111111-1111-1111-1111-111111111111';
 const U2 = '22222222-2222-2222-2222-222222222222';
+const DEMO = '33333333-3333-3333-3333-333333333333';
 const book = (n: number) => `aaaaaaaa-0000-0000-0000-00000000000${n}`;
 const userBook = (n: number) => `bbbbbbbb-0000-0000-0000-00000000000${n}`;
 
@@ -38,7 +39,7 @@ beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated;
     create schema auth;
-    create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, raw_app_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create function auth.role() returns text language sql stable
@@ -55,7 +56,8 @@ beforeAll(async () => {
 
   // Data as it stands before 0005: a finished book, one in progress, one unread.
   await db.exec(`
-    insert into auth.users (id, email) values ('${U1}', 'a@example.com'), ('${U2}', 'b@example.com');
+    insert into auth.users (id, email) values ('${U1}', 'a@example.com'), ('${U2}', 'b@example.com'),
+      ('${DEMO}', 'test-cloudflare-preview@example.com');
     insert into books (id, google_books_id, title, page_count) values
       ('${book(1)}', 'g1', 'Dune', 600),
       ('${book(2)}', 'g2', 'Sapiens', 400),
@@ -256,5 +258,46 @@ describe('0006 ISBN books and reading dates', () => {
       ['2026-03', 0],
     ]);
     expect(sum(await pagesOf(8))).toBe(100);
+  });
+});
+
+// Last: it deletes the first user, whose books the tests above rely on.
+describe('0007 delete own account', () => {
+  async function deleteAs(role: 'anon' | 'authenticated', userId: string) {
+    await db.exec(`set request.jwt.claim.sub = '${userId}'; set role ${role};`);
+    try {
+      await db.exec('select public.delete_own_account()');
+    } finally {
+      await db.exec(`reset role; set request.jwt.claim.sub = '';`);
+    }
+  }
+  const userIds = async () =>
+    (await rows<{ id: string }>('select id from auth.users order by id')).map((r) => r.id);
+
+  it('refuses anonymous callers, and a caller without a user', async () => {
+    await expect(deleteAs('anon', U1)).rejects.toThrow(/permission denied/);
+    await expect(deleteAs('authenticated', '')).rejects.toThrow('not_authenticated');
+    expect(await userIds()).toEqual([U1, U2, DEMO]);
+  });
+
+  it('refuses the demo account, even with another e-mail', async () => {
+    await db.exec(`update auth.users set email = 'other@example.com' where id = '${DEMO}'`);
+    await expect(deleteAs('authenticated', DEMO)).rejects.toThrow('demo_account');
+    expect(await userIds()).toEqual([U1, U2, DEMO]);
+  });
+
+  it('deletes the caller with all their data, and nobody else', async () => {
+    await db.exec(`insert into user_books (user_id, book_id, shelf, finished_at) values ('${U2}', '${book(1)}', 'read', '2026-01-10')`);
+    const [{ count: booksBefore }] = await rows<{ count: number }>('select count(*)::int from books');
+
+    await deleteAs('authenticated', U1);
+
+    expect(await userIds()).toEqual([U2, DEMO]);
+    for (const [table, column] of [['profiles', 'id'], ['user_books', 'user_id'], ['reading_events', 'user_id']]) {
+      const owners = await rows<{ owner: string }>(`select distinct ${column} as owner from ${table}`);
+      expect(owners.map((r) => r.owner)).not.toContain(U1);
+      expect(owners.map((r) => r.owner)).toContain(U2);
+    }
+    expect(await rows('select count(*)::int from books')).toEqual([{ count: booksBefore }]);
   });
 });
